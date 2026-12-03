@@ -217,7 +217,7 @@ body_class: gallery-page
               <button type="button" data-report-choice data-reading="さくらば">桜庭</button>
               <button type="button" data-report-choice data-reading="そめたに">染谷</button>
               <button type="button" data-report-choice data-reading="しど かいせい 峡世 志渡 峡世">志渡</button>
-              <button type="button" data-report-choice data-reading="しもがき ただら 只羅 霜垣 只羅">霜垣</button>
+              <button type="button" data-report-choice data-reading="しもがき ただら 只羅 霜垣 只羅" data-local-correction-name="霜垣 只羅">霜垣</button>
               <button type="button" data-report-choice data-reading="じろ">ジロ</button>
               <button type="button" data-report-choice data-reading="ますたー">マスター</button>
               <button type="button" data-report-choice data-reading="けいさいたいしょうがい">掲載対象外</button>
@@ -314,7 +314,7 @@ body_class: gallery-page
     maintenance.hidden = false;
 
     var correctionCharacters = Array.from(document.querySelectorAll('[data-report-choice]'), function (choice) {
-      return choice.textContent;
+      return choice.getAttribute('data-local-correction-name') || choice.textContent;
     });
     var correctionAssignments = new Map();
     var dropList = correctionBuilder.querySelector('[data-gallery-character-drop-list]');
