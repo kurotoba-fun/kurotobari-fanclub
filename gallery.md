@@ -132,13 +132,17 @@ body_class: gallery-page
     <button class="gallery-welcome-close" type="button" aria-label="閉じる" data-gallery-welcome-close>×</button>
     <img
       class="gallery-welcome-image"
-      src="{{ '/assets/images/gallery/shirabe/HKPbMJ2bMAAGKOR.jpg' | relative_url }}"
-      alt="頬杖をつく調"
+      data-welcome-images="{{ '/assets/images/gallery/shirabe/x-2123525896569254038-02.jpg' | relative_url }}|{{ '/assets/images/gallery/shirabe/HQDYNcva4AABsty.jpg' | relative_url }}|{{ '/assets/images/gallery/shirabe/HNvni2kacAAT_6L.jpg' | relative_url }}"
+      alt="調のイラスト"
     >
     <div class="gallery-welcome-copy">
       <p class="gallery-welcome-name">SHIRABE</p>
       <p class="gallery-welcome-message" id="gallery-welcome-message">また来たんすか？</p>
       <button class="gallery-welcome-enter" type="button" data-gallery-welcome-close>ギャラリーを見る</button>
+      <label class="gallery-welcome-preference">
+        <input type="checkbox" data-gallery-welcome-skip autocomplete="off">
+        再表示しない
+      </label>
     </div>
   </div>
 </div>
@@ -198,21 +202,33 @@ body_class: gallery-page
     var modal = document.getElementById('gallery-welcome-modal');
     if (!modal) return;
 
-    var storageKey = 'galleryWelcomeShirabe20260727Dismissed';
-    var expiresAt = Date.parse('2026-07-27T00:00:00+09:00');
-    var isDismissed = false;
-    try {
-      isDismissed = window.localStorage.getItem(storageKey) === 'true';
-    } catch (e) {}
-    if (Date.now() >= expiresAt || isDismissed) return;
+    var cookieKey = 'galleryWelcomeShirabe202612Dismissed';
+    var startsAt = Date.parse('2026-12-01T00:00:00+09:00');
+    var expiresAt = Date.parse('2027-01-01T00:00:00+09:00');
+    var now = Date.now();
+    if (now < startsAt || now >= expiresAt) return;
+    if (document.cookie.split(';').some(function (entry) {
+      return entry.trim() === cookieKey + '=true';
+    })) return;
+
+    var image = modal.querySelector('[data-welcome-images]');
+    var images = image.dataset.welcomeImages.split('|');
+    image.src = images[Math.floor(Math.random() * images.length)];
+
+    var skip = modal.querySelector('[data-gallery-welcome-skip]');
+    skip.checked = false;
+    skip.addEventListener('change', function () {
+      var cookieAttributes = '; Path=/; SameSite=Lax';
+      if (location.protocol === 'https:') cookieAttributes += '; Secure';
+      document.cookie = skip.checked
+        ? cookieKey + '=true; Expires=' + new Date(expiresAt).toUTCString() + cookieAttributes
+        : cookieKey + '=; Max-Age=0' + cookieAttributes;
+    });
 
     var closeButton = modal.querySelector('.gallery-welcome-close');
     var closeModal = function () {
       modal.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('is-gallery-welcome-open');
-      try {
-        window.localStorage.setItem(storageKey, 'true');
-      } catch (e) {}
     };
 
     modal.setAttribute('aria-hidden', 'false');

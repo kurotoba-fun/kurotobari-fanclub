@@ -1950,6 +1950,22 @@ body.theme-mainworld {
   color: white;
 }
 
+.gallery-welcome-preference {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: #d7d1ca;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.gallery-welcome-preference input {
+  margin: 0;
+  accent-color: var(--accent-soft);
+}
+
 .gallery-welcome-close {
   position: absolute;
   top: 18px;

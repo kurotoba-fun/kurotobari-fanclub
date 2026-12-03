@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('ギャラリーのキャラクター誤判定報告', () => {
   test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-01T00:00:00+09:00'));
     await page.goto('gallery/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.gallery-grid')).toBeVisible();
   });
@@ -87,6 +88,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
 
 
 test('公開ホストでも誤判定報告を表示し、管理UIは非表示にする', async ({ page, baseURL }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T00:00:00+09:00'));
   const publicOrigin = 'https://gallery-public.example';
   await page.route(publicOrigin + '/**', async (route) => {
     const requested = new URL(route.request().url());
