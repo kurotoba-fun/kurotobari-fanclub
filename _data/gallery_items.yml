@@ -3202,11 +3202,11 @@
   date: "2026-10-16T20:28:26+09:00"
   thumb_position: "50% 30%"
   x_url: "https://x.com/KUROTOBA_KGM/status/2111056670231281785"
-- src: "/assets/images/gallery/kairi/x-2111056670231281785-04.jpg"
-  id: "kairi-x-2111056670231281785-04"
-  title: "浬"
+- src: "/assets/images/gallery/amagi/x-2111056670231281785-04.jpg"
+  id: "amagi-x-2111056670231281785-04"
+  title: "天城"
   tags:
-  - "浬"
+  - "天城"
   date: "2026-10-16T20:28:26+09:00"
   thumb_position: "50% 30%"
   x_url: "https://x.com/KUROTOBA_KGM/status/2111056670231281785"
@@ -14398,33 +14398,6 @@
   date: '2026-07-04T16:35:00+09:00'
   thumb_position: '50% 28%'
   x_url: "https://x.com/KUROTOBA_KGM/status/2073309785131507786?s=20"
-- src: "/assets/images/gallery/mairu/HMTk65XbIAAonVJ.jpg"
-  id: "mairu-HMTk65XbIAAonVJ"
-  title: 誕生日の哩
-  tags:
-  - 哩
-  - 記念
-  date: '2026-07-03T22:17:00+09:00'
-  thumb_position: '50% 25%'
-  x_url: "https://x.com/KUROTOBA_KGM/status/2073033442770751583?s=20"
-- src: "/assets/images/gallery/mairu/HMTk65XaMAAmhBy.jpg"
-  id: "mairu-HMTk65XaMAAmhBy"
-  title: 誕生日の哩
-  tags:
-  - 哩
-  - 記念
-  date: '2026-07-03T22:17:00+09:00'
-  thumb_position: '50% 25%'
-  x_url: "https://x.com/KUROTOBA_KGM/status/2073033442770751583?s=20"
-- src: "/assets/images/gallery/mairu/HMTk65LaQAAOD3g.jpg"
-  id: "mairu-HMTk65LaQAAOD3g"
-  title: 誕生日の哩
-  tags:
-  - 哩
-  - 記念
-  date: '2026-07-03T22:17:00+09:00'
-  thumb_position: '50% 28%'
-  x_url: "https://x.com/KUROTOBA_KGM/status/2073033442770751583?s=20"
 - src: "/assets/images/gallery/tachibana/HMTk65XbIAAonVJ.jpg"
   id: "tachibana-HMTk65XbIAAonVJ"
   title: 中華マフィアの橘
