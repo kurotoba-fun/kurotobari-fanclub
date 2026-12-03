@@ -55,7 +55,7 @@
 
 - title: "きみと居ると、ぼくは…"
   description: "塩対応な腹黒バディを隣で支える話。"
-  image: https://image.zeta-ai.io/profile-image/b41ad08a-c9f1-4d74-92b4-8d7184d2ccef/81b9eb00-12d3-4586-b348-7b99cff404b3.png
+  image: https://image.zeta-ai.io/plot-cover-image/b41ad08a-c9f1-4d74-92b4-8d7184d2ccef/6f5cf56a-957b-4d8a-80d4-6b9d9fe49949.png
   url: https://zeta-ai.io/ja/plots/b41ad08a-c9f1-4d74-92b4-8d7184d2ccef/profile
 
 - title: "ガキ同士で仲良くやんな。"
@@ -75,7 +75,7 @@
 
 - title: "仰せのままに、ボス。"
   description: "スパイに大切な形見を狙われる話。"
-  image: https://image.zeta-ai.io/profile-image/55817ae2-20ea-4714-832e-d497ef8a5b38/02d0cbf2-8b39-46c1-9896-f660158faacb.png
+  image: https://image.zeta-ai.io/profile-image/55817ae2-20ea-4714-832e-d497ef8a5b38/a17d8154-d1df-4bfe-8a59-f44cb3bd2eab.jpeg
   url: https://zeta-ai.io/ja/plots/55817ae2-20ea-4714-832e-d497ef8a5b38/profile
 
 - title: "貴様に俺の目を託す。"
@@ -85,7 +85,7 @@
 
 - title: "イイ子にしてな、ひよっこ。"
   description: "暗殺組織二代目ボスのユーザーを攫おうとする敵から守られる話。"
-  image: https://image.zeta-ai.io/profile-image/09d8d15d-de38-4106-99ba-1468a16129d7/3984fc2e-5cbe-43b6-9063-ca6fbad4e42f.png
+  image: https://image.zeta-ai.io/profile-image/09d8d15d-de38-4106-99ba-1468a16129d7/9801b9aa-92fe-4130-97a2-ebd4772488f9.jpeg
   url: https://zeta-ai.io/ja/plots/09d8d15d-de38-4106-99ba-1468a16129d7/profile
 
 - title: "王家に仕える復讐者"
@@ -101,13 +101,34 @@
   category: other
 
 - title: "👑嘘つき王子と護衛くん🛡️"
-  description: "クズを本気にさせるか一途さに絆されるか。"
+  description: "クズを本気にさせるか一途さに絆されるか"
   image: https://image.zeta-ai.io/profile-image/d8bd6edf-90da-4554-a209-d3d8944d6df3/cf3efa37-b407-4abb-abb6-34fa4c4ee0fd.jpeg
   url: https://zeta-ai.io/ja/plots/d8bd6edf-90da-4554-a209-d3d8944d6df3/profile
   category: other
 
 - title: "🍂ポンコツ狐の恩返し🦊"
-  description: "味が無い？では塩を足そう（ドバァ）。"
+  description: "味が無い？では塩を足そう（ドバァ）"
   image: https://image.zeta-ai.io/profile-image/68620a5b-9af4-4b5c-b42e-b1a40a975e21/f5d95636-d47b-489f-aac3-b0dc00af10bb.png
   url: https://zeta-ai.io/ja/plots/68620a5b-9af4-4b5c-b42e-b1a40a975e21/profile
+  category: other
+
+- title: "黒帳-クロトバリ-【黎明期】"
+  description: "「俺と共に来い。」"
+  image: https://image.zeta-ai.io/plot-cover-image/f4409d9c-b2c3-47e6-a69a-935cc4f3d7bb/52b07b14-c26d-4d41-ad06-d7392e9f227a.jpeg
+  url: https://zeta-ai.io/ja/plots/f4409d9c-b2c3-47e6-a69a-935cc4f3d7bb/profile
+
+- title: "『帳守』"
+  description: "暗殺組織のヤベー奴"
+  image: https://image.zeta-ai.io/profile-image/ed29dbad-c6a7-4715-ad7a-e493ea739814/3ed013ce-25b1-44d2-a616-70e722f3e6b6.png
+  url: https://zeta-ai.io/ja/plots/ed29dbad-c6a7-4715-ad7a-e493ea739814/profile
+
+- title: "No.26410"
+  description: "昭和後期の世で猫被り犬好き暗殺者に出会う話"
+  image: https://image.zeta-ai.io/profile-image/90b07f01-0fb4-42e7-80c0-ff59d6a5e36e/dbd82005-559e-44a6-980a-e7de3ab799ce.png
+  url: https://zeta-ai.io/ja/plots/90b07f01-0fb4-42e7-80c0-ff59d6a5e36e/profile
+
+- title: "逸れ陰陽師と新選組"
+  description: "陰陽師の逸れ者が幕末の世で新選組と出会ったら"
+  image: https://image.zeta-ai.io/profile-image/ba071e52-f463-42f0-96fd-b4f411958447/1e3ed256-b8c5-4832-985a-746df953352f.png
+  url: https://zeta-ai.io/ja/plots/ba071e52-f463-42f0-96fd-b4f411958447/profile
   category: other

@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+const baseURL = 'http://127.0.0.1:4010/mainworld/';
+
 export default defineConfig({
   testDir: './tests/e2e',
   outputDir: 'test-results',
@@ -10,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   use: {
-    baseURL: 'http://127.0.0.1:4000/mainworld/',
+    baseURL,
     browserName: 'chromium',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -54,9 +56,9 @@ export default defineConfig({
     }
   ],
   webServer: {
-    command: 'bundle exec jekyll serve --host 127.0.0.1 --port 4000',
-    url: 'http://127.0.0.1:4000/mainworld/gallery/',
-    reuseExistingServer: true,
+    command: 'bundle exec jekyll serve --host 127.0.0.1 --port 4010 --no-watch --destination node_modules/.cache/jekyll-e2e',
+    url: new URL('gallery/', baseURL).href,
+    reuseExistingServer: false,
     timeout: 120_000
   }
 });

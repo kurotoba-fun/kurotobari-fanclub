@@ -2105,13 +2105,12 @@ body.theme-mainworld {
 }
 
 .gallery-report-panel {
-  position: absolute;
-  inset: auto 14px 14px auto;
-  z-index: 5;
-  width: min(390px, calc(100% - 28px));
-  max-height: calc(100% - 28px);
-  padding: 18px;
+  box-sizing: border-box;
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid rgba(242, 184, 75, 0.62);
   border-radius: 12px;
   background: rgba(15, 16, 20, 0.97);
@@ -2185,15 +2184,56 @@ body.theme-mainworld {
   font-weight: 700;
 }
 
-.gallery-report-panel select {
+.gallery-report-panel input,
+.gallery-report-picker summary {
   width: 100%;
-  min-height: 42px;
+  box-sizing: border-box;
+  min-height: 44px;
   padding: 8px 10px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 7px;
   background: #24262c;
   color: white;
   font: inherit;
+  font-size: 16px;
+}
+
+.gallery-report-picker summary {
+  cursor: pointer;
+}
+
+.gallery-report-picker[open] > label,
+.gallery-report-other {
+  margin-top: 12px;
+}
+
+.gallery-report-options {
+  max-height: 160px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
+.gallery-report-picker button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: #24262c;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gallery-report-picker button[hidden] {
+  display: none;
+}
+
+.gallery-report-picker button:hover,
+.gallery-report-picker button:focus-visible {
+  background: #383b43;
 }
 
 .gallery-report-preview {
@@ -2226,21 +2266,22 @@ body.theme-mainworld {
   cursor: default;
 }
 
-.gallery-modal-media.is-report-open .gallery-modal-actions {
-  opacity: 0;
-  pointer-events: none;
+.gallery-modal-dialog.is-report-open {
+  width: min(460px, calc(100vw - 20px));
+  max-height: none;
+  padding: 0;
+  border: 0;
+}
+
+.gallery-modal-dialog.is-report-open > :not(.gallery-modal-media),
+.gallery-modal-dialog.is-report-open .gallery-modal-media > :not(.gallery-report-panel) {
+  display: none;
 }
 
 @media (max-width: 640px) {
   .gallery-modal { padding: 10px; }
   .gallery-modal-dialog { width: 96vw; padding: 10px; }
   .gallery-modal-report-button span { display: inline; }
-  .gallery-report-panel {
-    inset: auto 8px 8px;
-    width: auto;
-    max-height: calc(100% - 16px);
-    padding: 16px;
-  }
 }
 
 .gallery-modal-description {

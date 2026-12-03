@@ -177,15 +177,58 @@ body_class: gallery-page
           <div><dt>画像ID</dt><dd data-gallery-report-id></dd></div>
           <div><dt>現在のキャラ</dt><dd data-gallery-report-current></dd></div>
         </dl>
-        <label class="gallery-report-select-label" for="gallery-report-character">正しいキャラクター</label>
-        <select id="gallery-report-character" data-gallery-report-character>
-          <option value="">選択してください</option>
-          <option>天城</option><option>灼</option><option>ヒバリ</option><option>ふみ</option><option>哩</option><option>浬</option>
-          <option>九条</option><option>黒調</option><option>調</option><option>白瀬</option><option>煤ヶ谷</option><option>橘</option>
-          <option>ボス</option><option>エリオット</option><option>影戸</option><option>稔</option><option>月城</option><option>帳守</option>
-          <option>霈</option><option>棗</option><option>ルーカス</option><option>ジェシカ</option><option>白瀬の姉</option><option>白瀬の妹</option><option>天城の兄</option><option>湍</option><option>王 逸翔</option><option>巫馬 梓睿</option><option>俊哲</option>
-          <option>掲載対象外</option>
-        </select>
+        <span class="gallery-report-select-label" id="gallery-report-choice-label">正しいキャラクター</span>
+        <details class="gallery-report-picker" data-report-picker>
+          <summary aria-labelledby="gallery-report-choice-label gallery-report-selection"><span id="gallery-report-selection">選択してください</span></summary>
+          <label class="gallery-report-select-label" for="gallery-report-search">キャラクターを検索</label>
+          <input id="gallery-report-search" type="search" autocomplete="off" placeholder="名前・ひらがな">
+          <div class="gallery-report-options">
+              <button type="button" data-report-choice data-reading="あまぎ">天城</button>
+              <button type="button" data-report-choice data-reading="あらた">灼</button>
+              <button type="button" data-report-choice data-reading="ひばり">ヒバリ</button>
+              <button type="button" data-report-choice data-reading="つるばみ ふみか ふみさん ふみ">鶴喰 史華</button>
+              <button type="button" data-report-choice data-reading="まいる">哩</button>
+              <button type="button" data-report-choice data-reading="かいり">浬</button>
+              <button type="button" data-report-choice data-reading="くじょう">九条</button>
+              <button type="button" data-report-choice data-reading="くろしらべ">黒調</button>
+              <button type="button" data-report-choice data-reading="しらべ">調</button>
+              <button type="button" data-report-choice data-reading="しろせ">白瀬</button>
+              <button type="button" data-report-choice data-reading="すすがや">煤ヶ谷</button>
+              <button type="button" data-report-choice data-reading="たちばな">橘</button>
+              <button type="button" data-report-choice data-reading="ぼす">ボス</button>
+              <button type="button" data-report-choice data-reading="えりおっと">エリオット</button>
+              <button type="button" data-report-choice data-reading="かげと">影戸</button>
+              <button type="button" data-report-choice data-reading="みのる">稔</button>
+              <button type="button" data-report-choice data-reading="つきしろ">月城</button>
+              <button type="button" data-report-choice data-reading="とばりもり おだぎり きょうじろう 恭次郎">帳守</button>
+              <button type="button" data-report-choice data-reading="ひさめ">霈</button>
+              <button type="button" data-report-choice data-reading="なつめ">棗</button>
+              <button type="button" data-report-choice data-reading="るーかす るき">ルーカス</button>
+              <button type="button" data-report-choice data-reading="じぇしか">ジェシカ</button>
+              <button type="button" data-report-choice data-reading="しろせのあね">白瀬の姉</button>
+              <button type="button" data-report-choice data-reading="しろせのいもうと">白瀬の妹</button>
+              <button type="button" data-report-choice data-reading="あまぎのあに">天城の兄</button>
+              <button type="button" data-report-choice data-reading="はやせ">湍</button>
+              <button type="button" data-report-choice data-reading="わん いーしゃん">王 逸翔</button>
+              <button type="button" data-report-choice data-reading="ふば じるい">巫馬 梓睿</button>
+              <button type="button" data-report-choice data-reading="じゅんぜ">俊哲</button>
+              <button type="button" data-report-choice data-reading="かげまる">影丸</button>
+              <button type="button" data-report-choice data-reading="ももち">百地</button>
+              <button type="button" data-report-choice data-reading="さくらば">桜庭</button>
+              <button type="button" data-report-choice data-reading="そめたに">染谷</button>
+              <button type="button" data-report-choice data-reading="しど かいせい 峡世 志渡 峡世">志渡</button>
+              <button type="button" data-report-choice data-reading="しもがき ただら 只羅 霜垣 只羅">霜垣</button>
+              <button type="button" data-report-choice data-reading="じろ">ジロ</button>
+              <button type="button" data-report-choice data-reading="ますたー">マスター</button>
+              <button type="button" data-report-choice data-reading="けいさいたいしょうがい">掲載対象外</button>
+            <p data-report-no-results role="status" hidden>一致するキャラクターがいません。</p>
+          </div>
+          <button type="button" data-report-other>その他</button>
+        </details>
+        <div class="gallery-report-other" data-report-other-field hidden>
+          <label class="gallery-report-select-label" for="gallery-report-other">キャラクター名を入力</label>
+          <input id="gallery-report-other" type="text" autocomplete="off" maxlength="80">
+        </div>
         <pre class="gallery-report-preview" data-gallery-report-preview>正しいキャラクターを選択してください。</pre>
         <a class="gallery-report-submit" href="#" target="_blank" rel="noopener noreferrer" data-gallery-report-submit aria-disabled="true">
           Xで報告する
@@ -270,7 +313,9 @@ body_class: gallery-page
     document.body.classList.add('is-gallery-maintenance');
     maintenance.hidden = false;
 
-    var correctionCharacters = ['天城', '灼', 'ヒバリ', 'ふみ', '哩', '浬', '九条', '黒調', '調', '白瀬', '煤ヶ谷', '橘', 'ボス', 'エリオット', '影戸', '稔', '月城', '王 逸翔', '巫馬 梓睿', '俊哲', '帳守', '霈', '棗', 'ルーカス', 'ジェシカ', '白瀬の姉', '白瀬の妹', '天城の兄', '湍', '掲載対象外'];
+    var correctionCharacters = Array.from(document.querySelectorAll('[data-report-choice]'), function (choice) {
+      return choice.textContent;
+    });
     var correctionAssignments = new Map();
     var dropList = correctionBuilder.querySelector('[data-gallery-character-drop-list]');
     var correctionCopy = correctionBuilder.querySelector('[data-gallery-correction-copy]');
@@ -431,10 +476,10 @@ body_class: gallery-page
     var reportCloseButton = modal ? modal.querySelector('[data-gallery-report-close]') : null;
     var reportId = modal ? modal.querySelector('[data-gallery-report-id]') : null;
     var reportCurrent = modal ? modal.querySelector('[data-gallery-report-current]') : null;
-    var reportCharacter = modal ? modal.querySelector('[data-gallery-report-character]') : null;
+    var reportPicker = modal ? modal.querySelector('[data-report-picker]') : null;
     var reportPreview = modal ? modal.querySelector('[data-gallery-report-preview]') : null;
     var reportSubmit = modal ? modal.querySelector('[data-gallery-report-submit]') : null;
-    if (!gallery || !modal || !modalImage || !modalDialog || !modalMedia || !modalDescription || !modalAltButton || !modalXLink || !reportOpenButton || !reportPanel || !reportCharacter || !reportSubmit) return;
+    if (!gallery || !modal || !modalImage || !modalDialog || !modalMedia || !modalDescription || !modalAltButton || !modalXLink || !reportOpenButton || !reportPanel || !reportPicker || !reportSubmit) return;
 
     var siteHeader = document.querySelector('.site-header');
     var updateHeaderHeight = function () {
@@ -463,29 +508,58 @@ body_class: gallery-page
     var currentGalleryId = '';
     var currentCharacter = '';
 
-    var reportText = function () {
-      return '@Mimmyzeta000\nキャラクターID「' + currentGalleryId + '」\n現在キャラ「' + currentCharacter + '」→修正「' + reportCharacter.value + '」';
+    var reportChoice = '';
+    var reportSummary = reportPicker.querySelector('summary');
+    var reportSelection = reportPicker.querySelector('#gallery-report-selection');
+    var reportSearch = reportPicker.querySelector('#gallery-report-search');
+    var reportChoices = Array.from(reportPicker.querySelectorAll('[data-report-choice]'));
+    var reportNoResults = reportPicker.querySelector('[data-report-no-results]');
+    var reportOtherField = reportPanel.querySelector('[data-report-other-field]');
+    var reportOther = reportOtherField.querySelector('input');
+
+    var searchKey = function (value) {
+      return value.normalize('NFKC').toLowerCase().replace(/[\s・]/g, '').replace(/[ァ-ヶ]/g, function (kana) {
+        return String.fromCharCode(kana.charCodeAt(0) - 0x60);
+      });
+    };
+
+    var filterReportChoices = function () {
+      var query = searchKey(reportSearch.value);
+      reportChoices.forEach(function (choice) {
+        var nameMatches = searchKey(choice.textContent).includes(query);
+        var readingMatches = searchKey(choice.dataset.reading).includes(query);
+        choice.hidden = !nameMatches && !readingMatches;
+      });
+      reportNoResults.hidden = reportChoices.some(function (choice) { return !choice.hidden; });
+    };
+
+    var reportText = function (correction) {
+      return '@Mimmyzeta000\nキャラクターID「' + currentGalleryId + '」\n現在キャラ「' + currentCharacter + '」→修正「' + correction + '」';
     };
 
     var updateReport = function () {
-      var correction = reportCharacter.value;
-      var isValid = Boolean(correction) && correction !== currentCharacter;
-      reportPreview.textContent = correction ? reportText() : '正しいキャラクターを選択してください。';
+      var correction = reportOtherField.hidden ? reportChoice : reportOther.value.trim();
+      var isValid = Boolean(correction) && searchKey(correction) !== searchKey(currentCharacter);
+      reportPreview.textContent = correction ? reportText(correction) : (reportOtherField.hidden ? '正しいキャラクターを選択してください。' : 'キャラクター名を入力してください。');
       reportSubmit.setAttribute('aria-disabled', String(!isValid));
-      reportSubmit.href = isValid ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(reportText()) : '#';
+      reportSubmit.href = isValid ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(reportText(correction)) : '#';
     };
 
     var closeReport = function () {
+      reportPicker.open = false;
       reportPanel.hidden = true;
       reportOpenButton.setAttribute('aria-expanded', 'false');
-      modalMedia.classList.remove('is-report-open');
+      modalDialog.classList.remove('is-report-open');
+      modalDialog.setAttribute('aria-labelledby', 'gallery-modal-title');
     };
 
     var openReport = function () {
       reportPanel.hidden = false;
       reportOpenButton.setAttribute('aria-expanded', 'true');
-      modalMedia.classList.add('is-report-open');
-      reportCharacter.focus();
+      modalDialog.classList.add('is-report-open');
+      modalDialog.setAttribute('aria-labelledby', 'gallery-report-title');
+      reportPanel.scrollTop = 0;
+      reportCloseButton.focus({ preventScroll: true });
     };
 
     var getVisibleTriggers = function () {
@@ -523,7 +597,12 @@ body_class: gallery-page
       modalXLink.href = xUrl || '';
       reportId.textContent = currentGalleryId;
       reportCurrent.textContent = currentCharacter;
-      reportCharacter.value = '';
+      reportChoice = '';
+      reportSelection.textContent = '選択してください';
+      reportSearch.value = '';
+      reportOther.value = '';
+      reportOtherField.hidden = true;
+      filterReportChoices();
       closeReport();
       updateReport();
     };
@@ -607,23 +686,48 @@ body_class: gallery-page
       }
       if (event.target.closest('[data-gallery-report-close]')) {
         closeReport();
+        reportOpenButton.focus();
       }
     });
 
-    reportCharacter.addEventListener('change', updateReport);
+    reportSearch.addEventListener('input', filterReportChoices);
+    reportOther.addEventListener('input', updateReport);
+    reportPicker.addEventListener('click', function (event) {
+      var choice = event.target.closest('[data-report-choice], [data-report-other]');
+      if (!choice) return;
+      var isOther = choice.hasAttribute('data-report-other');
+      reportChoice = isOther ? '' : choice.textContent;
+      reportSelection.textContent = choice.textContent;
+      reportOtherField.hidden = !isOther;
+      if (!isOther) reportOther.value = '';
+      reportPicker.open = false;
+      reportSearch.value = '';
+      filterReportChoices();
+      reportPicker.querySelector('.gallery-report-options').scrollTop = 0;
+      if (isOther) reportOther.focus();
+      else reportSummary.focus();
+      updateReport();
+    });
     reportSubmit.addEventListener('click', function (event) {
       if (reportSubmit.getAttribute('aria-disabled') === 'true') event.preventDefault();
     });
 
     document.addEventListener('keydown', function (event) {
       if (modal.getAttribute('aria-hidden') === 'true') return;
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.isComposing) {
+        if (reportPicker.open) {
+          reportPicker.open = false;
+          reportSummary.focus();
+          return;
+        }
         if (!reportPanel.hidden) {
           closeReport();
           reportOpenButton.focus();
           return;
         }
         closeModal();
+      } else if (!reportPanel.hidden) {
+        return;
       } else if (event.key === 'ArrowLeft') {
         showRelativeImage(-1);
       } else if (event.key === 'ArrowRight') {
@@ -632,7 +736,7 @@ body_class: gallery-page
     });
 
     modalDialog.addEventListener('touchstart', function (event) {
-      if (!event.touches || event.touches.length !== 1) return;
+      if (!reportPanel.hidden || !event.touches || event.touches.length !== 1) return;
       touchStartX = event.touches[0].clientX;
     }, { passive: true });
 
@@ -715,6 +819,7 @@ body_class: gallery-page
     var preferredFilter = 'all';
     try {
       preferredFilter = window.localStorage.getItem('galleryFilter') || 'all';
+      if (['ふみ', 'フミ', 'ふみさん'].includes(preferredFilter)) preferredFilter = '鶴喰 史華';
     } catch (e) {}
     if (!filterButtons.some(function (button) { return button.getAttribute('data-gallery-filter') === preferredFilter; })) {
       preferredFilter = 'all';

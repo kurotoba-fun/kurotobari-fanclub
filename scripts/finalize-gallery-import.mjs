@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -40,6 +41,16 @@ const CHARACTER_DIRS = new Map([
   ["白瀬の姉", "shirose-older-sister"],
   ["白瀬の妹", "shirose-younger-sister"],
   ["天城の兄", "amagi-brother"],
+  ["鶴喰 史華", "fumi"],
+  ["影丸", "kagemaru"],
+  ["黒調", "kuro-shirabe"],
+  ["百地", "momochi"],
+  ["桜庭", "sakuraba"],
+  ["染谷", "sometani"],
+  ["志渡", "shido"],
+  ["霜垣", "shimogaki"],
+  ["ジロ", "jiro"],
+  ["マスター", "master"],
 ]);
 
 function parseArgs(argv) {
@@ -81,6 +92,20 @@ function yamlQuote(value) {
   return `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
 }
 
+const CHARACTER_ALIASES = new Map([
+  ["ルキ", "ルーカス"],
+  ["ふみ", "鶴喰 史華"],
+  ["フミ", "鶴喰 史華"],
+  ["ふみさん", "鶴喰 史華"],
+  ["史華", "鶴喰 史華"],
+  ["志渡 峡世", "志渡"],
+  ["峡世", "志渡"],
+  ["霜垣 只羅", "霜垣"],
+  ["只羅", "霜垣"],
+  ["小田切 恭次郎", "帳守"],
+  ["恭次郎", "帳守"],
+]);
+
 function parseClassification(markdown) {
   let tweetId = "";
   const rows = [];
@@ -94,10 +119,10 @@ function parseClassification(markdown) {
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
     if (!/^\d+$/.test(cells[0] ?? "") || cells.at(-1) !== "掲載候補") continue;
     const [order, filename, originalCharacter] = cells;
-    const character = originalCharacter === "ルキ" ? "ルーカス" : originalCharacter;
+    const character = CHARACTER_ALIASES.get(originalCharacter) ?? originalCharacter;
     const tags = cells.length >= 6 && cells[4]
       ? cells[4].split(/[、,]/).map((tag) => tag.trim()).filter(Boolean)
-        .map((tag) => tag === "ルキ" ? "ルーカス" : tag)
+        .map((tag) => CHARACTER_ALIASES.get(tag) ?? tag)
       : [];
     const characterDir = CHARACTER_DIRS.get(character);
     if (!characterDir) throw new Error(`保存先未定義のキャラクターです: ${character}`);
@@ -187,6 +212,11 @@ async function main() {
     ? `---\n${block}${galleryYaml.slice(4)}`
     : `${block}${galleryYaml}`;
   await fs.writeFile(options.galleryData, updatedYaml);
+
+  const syncGallery = path.resolve(SITE_ROOT, "../x-post-saver-extension/sync-gallery.rb");
+  if (options.galleryData === DEFAULT_GALLERY_DATA && await exists(syncGallery)) {
+    execFileSync("ruby", [syncGallery], { stdio: "inherit" });
+  }
 }
 
 main().catch((error) => {

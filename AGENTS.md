@@ -78,7 +78,7 @@
 - `arata` -> `灼`
 - `boss` -> `ボス`
 - `elliott` -> `エリオット`
-- `fumi` -> `ふみ`
+- `fumi` -> `鶴喰 史華`（通称：ふみさん）
 - `hibari` -> `ヒバリ`
 - `kagemaru` -> `影丸`
 - `kageto` -> `影戸`
@@ -107,6 +107,10 @@
 - `shirose-older-sister` -> `白瀬の姉`
 - `shirose-younger-sister` -> `白瀬の妹`
 - `amagi-brother` -> `天城の兄`
+- `shido` -> `志渡`（志渡 峡世）
+- `shimogaki` -> `霜垣`（霜垣 只羅）
+- `jiro` -> `ジロ`
+- `master` -> `マスター`
 
 白瀬の姉・妹と学パロの天城の兄は、本人とは別キャラクターとしてギャラリーに登録する。「トカゲ先生」は影戸として扱う（ユーザー確認済み）。
 
@@ -122,7 +126,7 @@
 | `arata` | 灼 | 無造作な黒の短髪 | 緑 | 切れ長の目、尖った犬歯、筋肉質 |
 | `boss` | ボス | 黒のオールバック | 暗色 | 大柄、強面、ファー付きの上着。瞳色は資料未確定のため補助扱い |
 | `elliott` | エリオット | 金髪 | 青 | ルーカスと配色が重なる。右頬に火傷痕がなく、投稿文などにエリオットと判断できる根拠がある場合に分類する |
-| `fumi` | ふみ | 桃〜ピンク | 資料未確定 | 女性、ふくよかな食堂姿または若い戦闘姿。瞳色だけで断定しない |
+| `fumi` | 鶴喰 史華 | 桃〜ピンク | 資料未確定 | 女性、ふくよかな食堂姿または若い戦闘姿。瞳色だけで断定しない |
 | `hibari` | ヒバリ | 赤紫〜マゼンタ | 青緑 | ボブまたは短髪。`2P` 等の色違いはタイトル・投稿文を確認する |
 | `kagemaru` | 影丸 | 全身真っ黒の毛 | 資料未確定 | 人物ではなく大型の黒猫。人物画像があれば旧誤分類を疑う |
 | `kageto` | 影戸 | 黒〜濃茶 | 黄〜金 | 甘い顔立ち、サングラスや眼鏡を伴う場合あり |
@@ -214,9 +218,9 @@ rg 'src: "/assets/images/gallery/' _data/gallery_items.yml
 ### 現在の仕様
 
 - 表示対象はギャラリーページのみ。
-- 現在時刻が設定した終了日時より前で、かつ同じモーダルを閉じた記録が `localStorage` にない場合だけ表示する。
+- 日本時間で設定した表示期間内に、再表示を止める Cookie がなければ表示する。
 - 閉じるボタン、背景、「ギャラリーを見る」ボタン、Escapeキーのいずれかで閉じられる。
-- 一度閉じると、同じ `storageKey` のモーダルは同じブラウザで再表示しない。
+- 「再表示しない」にチェックした場合のみ Cookie を保存する。該当 Cookie を削除すると期間内は再表示する。
 - 終了日時を過ぎると、閉じた記録がなくても表示しない。
 - モーダルを開いている間は `body.is-gallery-welcome-open` でページのスクロールを止める。
 - 画像には内容が分かる `alt` を付け、ダイアログは `aria-modal` とメッセージの `aria-labelledby` を維持する。
@@ -225,10 +229,10 @@ rg 'src: "/assets/images/gallery/' _data/gallery_items.yml
 
 `gallery.md` の `#gallery-welcome-modal` 内で、次を更新します。
 
-- `.gallery-welcome-image` の `src` と `alt`
+- `.gallery-welcome-image` の `data-welcome-images` と `alt`。候補パスは `|` で区切り、表示のたびに1枚選ぶ。
 - `.gallery-welcome-name` の英字キャラクター名
 - `#gallery-welcome-message` のセリフ
-- インラインJavaScriptの `storageKey`
+- インラインJavaScriptの `cookieKey` と `startsAt`
 - インラインJavaScriptの `expiresAt`
 
 例:
@@ -236,7 +240,7 @@ rg 'src: "/assets/images/gallery/' _data/gallery_items.yml
 ```html
 <img
   class="gallery-welcome-image"
-  src="{{ '/assets/images/gallery/susugaya/HG32GMwawAAAmrC.jpg' | relative_url }}"
+  data-welcome-images="{{ '/assets/images/gallery/susugaya/HG32GMwawAAAmrC.jpg' | relative_url }}"
   alt="指でハートを作る煤ヶ谷"
 >
 <p class="gallery-welcome-name">SUSUGAYA</p>
@@ -244,7 +248,8 @@ rg 'src: "/assets/images/gallery/' _data/gallery_items.yml
 ```
 
 ```javascript
-var storageKey = 'galleryWelcomeSusugaya20260721Dismissed';
+var cookieKey = 'galleryWelcomeSusugaya20260721Dismissed';
+var startsAt = Date.parse('2026-07-01T00:00:00+09:00');
 var expiresAt = Date.parse('2026-07-22T00:00:00+09:00');
 ```
 
@@ -252,7 +257,7 @@ var expiresAt = Date.parse('2026-07-22T00:00:00+09:00');
 
 - 期限は必ずタイムゾーン付きのISO 8601形式で指定する。日本時間なら `+09:00` を付ける。
 - 「2026/07/21 23:59まで」のように最終分を含める場合、終了判定は翌日の `2026-07-22T00:00:00+09:00` にする。コードは `Date.now() >= expiresAt` で非表示にするため、`expiresAt` 自体は表示されない最初の時刻になる。
-- `storageKey` はモーダルごとに必ず新しくする。以前のキーを再利用すると、過去に閉じた利用者へ新しいモーダルが表示されない。
+- `cookieKey` はモーダルごとに必ず新しくする。以前のキーを再利用すると、過去に閉じた利用者へ新しいモーダルが表示されない。
 - キーは `galleryWelcome<Character><EndDate>Dismissed` の形を基本とし、英数字だけで内容と期間を判別できる名前にする。
 
 ### 画像と表示の調整
@@ -271,7 +276,7 @@ bundle exec jekyll build
 git diff --check
 ```
 
-あわせて、生成された `_site/gallery/index.html` に新しい画像パス、名前、セリフ、`storageKey`、`expiresAt` が含まれることを確認してください。ブラウザで再表示を試す時は、開発者ツールで該当する `localStorage` のキーだけを削除します。他の保存データは消さないでください。
+あわせて、生成された `_site/gallery/index.html` に新しい画像パス、名前、セリフ、`cookieKey`、`expiresAt` が含まれることを確認してください。ブラウザで再表示を試す時は、開発者ツールで該当する Cookie だけを削除します。他の保存データは消さないでください。
 
 ## ローカル確認
 
