@@ -2200,6 +2200,7 @@ body.theme-mainworld {
 
 .gallery-report-picker summary {
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .gallery-report-picker[open] > label,
@@ -2234,6 +2235,14 @@ body.theme-mainworld {
 .gallery-report-picker button:hover,
 .gallery-report-picker button:focus-visible {
   background: #383b43;
+}
+
+.gallery-report-picker button[aria-pressed="true"] {
+  background: #383b43;
+}
+
+.gallery-report-picker button[aria-pressed="true"]::after {
+  content: " ✓" / "";
 }
 
 .gallery-report-preview {

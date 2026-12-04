@@ -172,7 +172,7 @@ body_class: gallery-page
           </div>
           <button type="button" class="gallery-report-close" aria-label="報告画面を閉じる" data-gallery-report-close>×</button>
         </div>
-        <p class="gallery-report-guide">正しいキャラクターを選ぶと、Xへの報告文を自動で作成します。</p>
+        <p class="gallery-report-guide">正しいキャラクターを選ぶと、Xへの報告文を自動で作成します。複数選択できます。</p>
         <dl class="gallery-report-current">
           <div><dt>画像ID</dt><dd data-gallery-report-id></dd></div>
           <div><dt>現在のキャラ</dt><dd data-gallery-report-current></dd></div>
@@ -220,7 +220,7 @@ body_class: gallery-page
               <button type="button" data-report-choice data-reading="しもがき ただら 只羅 霜垣 只羅" data-local-correction-name="霜垣 只羅">霜垣</button>
               <button type="button" data-report-choice data-reading="じろ">ジロ</button>
               <button type="button" data-report-choice data-reading="ますたー">マスター</button>
-              <button type="button" data-report-choice data-reading="けいさいたいしょうがい">掲載対象外</button>
+              <button type="button" data-report-choice data-report-excluded data-reading="けいさいたいしょうがい">掲載対象外</button>
             <p data-report-no-results role="status" hidden>一致するキャラクターがいません。</p>
           </div>
           <button type="button" data-report-other>その他</button>
@@ -508,7 +508,7 @@ body_class: gallery-page
     var currentGalleryId = '';
     var currentCharacter = '';
 
-    var reportChoice = '';
+    var selectedReportChoices = new Set();
     var reportSummary = reportPicker.querySelector('summary');
     var reportSelection = reportPicker.querySelector('#gallery-report-selection');
     var reportSearch = reportPicker.querySelector('#gallery-report-search');
@@ -516,6 +516,9 @@ body_class: gallery-page
     var reportNoResults = reportPicker.querySelector('[data-report-no-results]');
     var reportOtherField = reportPanel.querySelector('[data-report-other-field]');
     var reportOther = reportOtherField.querySelector('input');
+    var reportOtherButton = reportPicker.querySelector('[data-report-other]');
+    var reportExcluded = reportPicker.querySelector('[data-report-excluded]');
+    var reportOptions = reportChoices.concat(reportOtherButton);
 
     var searchKey = function (value) {
       return value.normalize('NFKC').toLowerCase().replace(/[\s・]/g, '').replace(/[ァ-ヶ]/g, function (kana) {
@@ -534,15 +537,34 @@ body_class: gallery-page
     };
 
     var reportText = function (correction) {
-      return '@Mimmyzeta000\nキャラクターID「' + currentGalleryId + '」\n現在キャラ「' + currentCharacter + '」→修正「' + correction + '」';
+      return '@Mimmyzeta000\nキャラクターID「' + currentGalleryId + '」\n現在キャラ「' + currentCharacter + '」→修正「' + correction + '」\n#クロトバサイト修正依頼';
     };
 
     var updateReport = function () {
-      var correction = reportOtherField.hidden ? reportChoice : reportOther.value.trim();
-      var isValid = Boolean(correction) && searchKey(correction) !== searchKey(currentCharacter);
-      reportPreview.textContent = correction ? reportText(correction) : (reportOtherField.hidden ? '正しいキャラクターを選択してください。' : 'キャラクター名を入力してください。');
+      var choices = Array.from(selectedReportChoices);
+      var needsOtherName = selectedReportChoices.has(reportOtherButton) && !reportOther.value.trim();
+      var names = choices.map(function (choice) {
+        return choice === reportOtherButton ? reportOther.value.trim() : choice.textContent;
+      }).filter(Boolean);
+      var uniqueNames = new Map();
+      names.forEach(function (name) {
+        var key = searchKey(name);
+        if (!uniqueNames.has(key)) uniqueNames.set(key, name);
+      });
+      var correction = Array.from(uniqueNames.values()).join('、');
+      var isValid = !needsOtherName && Boolean(correction) &&
+        (uniqueNames.size > 1 || !uniqueNames.has(searchKey(currentCharacter)));
+      reportOptions.forEach(function (choice) {
+        choice.setAttribute('aria-pressed', String(selectedReportChoices.has(choice)));
+      });
+      reportSelection.textContent = choices.map(function (choice) {
+        return choice === reportOtherButton && reportOther.value.trim() ? reportOther.value.trim() : choice.textContent;
+      }).join('、') || '選択してください';
+      var text = reportText(correction);
+      reportPreview.textContent = needsOtherName ? 'キャラクター名を入力してください。' :
+        (correction ? text : '正しいキャラクターを選択してください。');
       reportSubmit.setAttribute('aria-disabled', String(!isValid));
-      reportSubmit.href = isValid ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(reportText(correction)) : '#';
+      reportSubmit.href = isValid ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) : '#';
     };
 
     var closeReport = function () {
@@ -597,8 +619,7 @@ body_class: gallery-page
       modalXLink.href = xUrl || '';
       reportId.textContent = currentGalleryId;
       reportCurrent.textContent = currentCharacter;
-      reportChoice = '';
-      reportSelection.textContent = '選択してください';
+      selectedReportChoices.clear();
       reportSearch.value = '';
       reportOther.value = '';
       reportOtherField.hidden = true;
@@ -695,16 +716,20 @@ body_class: gallery-page
     reportPicker.addEventListener('click', function (event) {
       var choice = event.target.closest('[data-report-choice], [data-report-other]');
       if (!choice) return;
-      var isOther = choice.hasAttribute('data-report-other');
-      reportChoice = isOther ? '' : choice.textContent;
-      reportSelection.textContent = choice.textContent;
-      reportOtherField.hidden = !isOther;
-      if (!isOther) reportOther.value = '';
+      if (selectedReportChoices.has(choice)) {
+        selectedReportChoices.delete(choice);
+      } else {
+        if (choice === reportExcluded) selectedReportChoices.clear();
+        else selectedReportChoices.delete(reportExcluded);
+        selectedReportChoices.add(choice);
+      }
+      reportOtherField.hidden = !selectedReportChoices.has(reportOtherButton);
+      if (reportOtherField.hidden) reportOther.value = '';
       reportPicker.open = false;
       reportSearch.value = '';
       filterReportChoices();
       reportPicker.querySelector('.gallery-report-options').scrollTop = 0;
-      if (isOther) reportOther.focus();
+      if (choice === reportOtherButton && !reportOtherField.hidden) reportOther.focus();
       else reportSummary.focus();
       updateReport();
     });

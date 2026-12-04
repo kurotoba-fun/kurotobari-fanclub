@@ -18,7 +18,8 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await expect(page.locator('.gallery-grid')).toBeVisible();
   });
 
-  test('モーダルから修正先を選び、X投稿文を生成できる', async ({ page }) => {
+  test('複数の修正先を選択・解除し、ハッシュタグ付きのX投稿文を生成できる', async ({ page }) => {
+    test.setTimeout(120_000);
     const card = page.locator('.gallery-card:not([hidden])').first();
     const expectedId = await card.getAttribute('data-gallery-id');
     const expectedTags = (await card.getAttribute('data-gallery-tags')).split('|');
@@ -40,8 +41,12 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
 
     const correction = expectedCurrent === '天城' ? '九条' : '天城';
     await selectCharacter(panel, correction);
+    await selectCharacter(panel, 'ヒバリ');
+    await selectCharacter(panel, '白瀬');
+    await selectCharacter(panel, '白瀬');
+    await expect(panel.locator('summary')).toHaveText(correction + '、ヒバリ');
 
-    const expectedText = `@Mimmyzeta000\nキャラクターID「${expectedId}」\n現在キャラ「${expectedCurrent}」→修正「${correction}」`;
+    const expectedText = `@Mimmyzeta000\nキャラクターID「${expectedId}」\n現在キャラ「${expectedCurrent}」→修正「${correction}、ヒバリ」\n#クロトバサイト修正依頼`;
     await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expectedText);
 
     const submit = panel.locator('[data-gallery-report-submit]');
@@ -50,6 +55,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     expect(intentUrl.hostname).toBe('twitter.com');
     expect(intentUrl.pathname).toBe('/intent/tweet');
     expect(intentUrl.searchParams.get('text')).toBe(expectedText);
+    await submit.scrollIntoViewIfNeeded();
   });
 
   test('現在と同じキャラクターは報告できず、入力は保存されない', async ({ page }) => {
@@ -101,7 +107,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     const other = panel.getByRole('textbox', { name: 'キャラクター名を入力' });
     await other.fill('  新しいキャラ  ');
     await expect(submit).toHaveAttribute('aria-disabled', 'false');
-    expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toContain('修正「新しいキャラ」');
+    expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toContain('修正「鶴喰 史華、新しいキャラ」');
     await submit.scrollIntoViewIfNeeded();
   });
 
@@ -116,6 +122,11 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await expect(panel.getByRole('heading')).toBeInViewport({ ratio: 1 });
 
     await selectCharacter(panel, '掲載対象外');
+    await selectCharacter(panel, '天城');
+    await expect(panel.locator('summary')).toHaveText('天城');
+    await selectCharacter(panel, '掲載対象外');
+    await expect(panel.locator('summary')).toHaveText('掲載対象外');
+    await expect(panel.locator('[data-gallery-report-preview]')).toContainText('修正「掲載対象外」');
     await expect(panel.locator('[data-gallery-report-submit]')).toBeInViewport({ ratio: 1 });
     expect(await panel.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
 
