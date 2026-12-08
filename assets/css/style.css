@@ -2050,9 +2050,12 @@ body.theme-mainworld {
 .gallery-modal-actions {
   position: absolute;
   left: 12px;
+  right: 12px;
   bottom: 12px;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
+  pointer-events: none;
   align-items: center;
   gap: 8px;
 }
@@ -2062,6 +2065,7 @@ body.theme-mainworld {
 .gallery-modal-report-button {
   min-width: 44px;
   height: 30px;
+  pointer-events: auto;
   padding: 0 11px;
   border: 1px solid rgba(255,255,255,0.36);
   border-radius: 999px;
@@ -2133,12 +2137,29 @@ body.theme-mainworld {
   font-size: 1rem;
 }
 
-.gallery-report-eyebrow {
-  margin: 0;
-  color: #f2b84b;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
+.gallery-report-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.gallery-report-tabs button {
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 7px;
+  background: #24262c;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.gallery-report-tabs button[aria-selected="true"] {
+  border-color: #f2b84b;
+  background: #3b2e1b;
+  font-weight: 700;
 }
 
 .gallery-report-close {
@@ -2154,7 +2175,6 @@ body.theme-mainworld {
   cursor: pointer;
 }
 
-.gallery-report-guide,
 .gallery-report-note {
   margin: 12px 0;
   color: var(--muted);
@@ -2268,6 +2288,11 @@ body.theme-mainworld {
   font-size: 0.84rem;
   font-weight: 800;
   text-decoration: none;
+}
+
+.gallery-report-submit:hover,
+.gallery-report-submit:focus-visible {
+  color: #111;
 }
 
 .gallery-report-submit[aria-disabled="true"] {

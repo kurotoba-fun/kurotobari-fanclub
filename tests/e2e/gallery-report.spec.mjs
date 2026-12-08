@@ -29,7 +29,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     const modal = page.locator('#gallery-modal');
     await expect(modal).toHaveAttribute('aria-hidden', 'false');
 
-    const reportButton = modal.locator('[data-gallery-report-open]');
+    const reportButton = modal.locator('[data-gallery-report-open="character"]');
     await expect(reportButton).toBeVisible();
     await expect(reportButton.locator('img')).toHaveAttribute('src', /report-warning\.svg$/);
     await reportButton.click();
@@ -46,7 +46,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await selectCharacter(panel, '白瀬');
     await expect(panel.locator('summary')).toHaveText(correction + '、ヒバリ');
 
-    const expectedText = `@Mimmyzeta000\nキャラクターID「${expectedId}」\n現在キャラ「${expectedCurrent}」→修正「${correction}、ヒバリ」\n#クロトバサイト修正依頼`;
+    const expectedText = `@Mimmyzeta000\n【キャラクター修正依頼】\nキャラクターID「${expectedId}」\n現在キャラ「${expectedCurrent}」→修正「${correction}、ヒバリ」\n#クロトバサイト修正依頼`;
     await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expectedText);
 
     const submit = panel.locator('[data-gallery-report-submit]');
@@ -58,11 +58,60 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await submit.scrollIntoViewIfNeeded();
   });
 
+  test('タグの入口から提案でき、タブを切り替えても入力を保持する', async ({ page }, info) => {
+    const card = page.locator('.gallery-card:not([hidden])').first();
+    const imageId = await card.getAttribute('data-gallery-id');
+    const currentTags = (await card.getAttribute('data-gallery-tags')).split('|').filter(Boolean);
+    await card.locator('.gallery-link').click();
+    const entry = page.locator('[data-gallery-report-open="tag"]');
+    await entry.click();
+
+    const panel = page.locator('[data-gallery-report-panel]');
+    const tagTab = panel.getByRole('tab', { name: 'タグ付与の提案' });
+    const characterTab = panel.getByRole('tab', { name: 'キャラクター修正' });
+    const submit = panel.locator('[data-gallery-report-submit]');
+    const tagInput = panel.getByRole('textbox', { name: '追加したいタグ' });
+    await expect(tagTab).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.locator('[data-gallery-report-tags]')).toHaveText(currentTags.join('、') || 'なし');
+    await tagInput.fill('   ');
+    await expect(submit).toHaveAttribute('aria-disabled', 'true');
+    await tagInput.fill('  10年後、子ども  ');
+
+    const expected = `@Mimmyzeta000\n【タグ付与の提案】\n画像ID「${imageId}」\n追加希望タグ「10年後、子ども」\n#クロトバサイト修正依頼`;
+    await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expected);
+    await expect(submit).toHaveText('Xで提案する');
+    expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toBe(expected);
+    await page.screenshot({ path: info.outputPath('gallery-tag-suggestion.png') });
+
+    await tagTab.focus();
+    await tagTab.press('ArrowLeft');
+    await expect(characterTab).toBeFocused();
+    await expect(characterTab).toHaveAttribute('aria-selected', 'true');
+    await expect(tagInput).toBeHidden();
+    await expect(submit).toHaveAttribute('aria-disabled', 'true');
+    const name = currentTags[0] === '九条' ? '天城' : '九条';
+    await selectCharacter(panel, name);
+    await expect(panel.locator('[data-gallery-report-preview]')).toContainText('【キャラクター修正依頼】');
+
+    await tagTab.click();
+    await expect(tagInput).toHaveValue('  10年後、子ども  ');
+    await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expected);
+    await characterTab.click();
+    await expect(panel.locator('summary')).toHaveText(name);
+
+    await page.keyboard.press('Escape');
+    await expect(entry).toBeFocused();
+    await page.keyboard.press('Escape');
+    await card.locator('.gallery-link').click();
+    await entry.click();
+    await expect(tagInput).toHaveValue('');
+  });
+
   test('現在と同じキャラクターは報告できず、入力は保存されない', async ({ page }) => {
     const card = page.locator('.gallery-card:not([hidden])').first();
     const current = (await card.getAttribute('data-gallery-tags')).split('|')[0];
     await card.locator('.gallery-link').click();
-    await page.locator('[data-gallery-report-open]').click();
+    await page.locator('[data-gallery-report-open="character"]').click();
 
     const panel = page.locator('[data-gallery-report-panel]');
     await panel.locator('summary').click();
@@ -83,7 +132,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
 
   test('ひらがな検索とその他の自由入力で修正先を指定できる', async ({ page }, info) => {
     await page.locator('.gallery-card:not([hidden]) .gallery-link').first().click();
-    await page.locator('[data-gallery-report-open]').click();
+    await page.locator('[data-gallery-report-open="character"]').click();
     const panel = page.locator('[data-gallery-report-panel]');
     const summary = panel.locator('summary');
     await summary.click();
@@ -116,7 +165,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await page.locator('#gallery-modal-image').evaluate((image) => {
       image.style.height = '160px';
     });
-    await page.locator('[data-gallery-report-open]').click();
+    await page.locator('[data-gallery-report-open="character"]').click();
     const panel = page.locator('[data-gallery-report-panel]');
     await expect(panel).toBeVisible();
     await expect(panel.getByRole('heading')).toBeInViewport({ ratio: 1 });
@@ -155,8 +204,8 @@ test('公開ホストでも誤判定報告を表示し、管理UIは非表示に
   await expect(page.locator('[data-gallery-maintenance]')).toBeHidden();
   await expect(page.locator('[data-gallery-correction-builder]')).toBeHidden();
   await page.locator('.gallery-card:not([hidden])').first().locator('.gallery-link').click();
-  await expect(page.locator('[data-gallery-report-open]')).toBeVisible();
-  await page.locator('[data-gallery-report-open]').click();
+  await expect(page.locator('[data-gallery-report-open="character"]')).toBeVisible();
+  await page.locator('[data-gallery-report-open="character"]').click();
   await expect(page.locator('[data-gallery-report-panel]')).toBeVisible();
   await selectCharacter(page.locator('[data-gallery-report-panel]'), '巫馬 梓睿');
   const submit = page.locator('[data-gallery-report-submit]');

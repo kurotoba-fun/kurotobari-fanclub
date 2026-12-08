@@ -158,76 +158,92 @@ body_class: gallery-page
       <div class="gallery-modal-actions">
         <button class="gallery-modal-alt-button" type="button" aria-label="説明文を表示" aria-pressed="false" data-gallery-alt-toggle hidden>ALT</button>
         <a class="gallery-modal-x-link" href="" target="_blank" rel="noopener noreferrer" aria-label="Xの投稿を開く" data-gallery-x-link hidden>X</a>
-        <button class="gallery-modal-report-button" type="button" aria-expanded="false" data-gallery-report-open>
+        <button class="gallery-modal-report-button" type="button" aria-expanded="false" aria-controls="gallery-report-panel" data-gallery-report-open="character">
           <img src="{{ '/assets/images/site/icon/report-warning.svg' | relative_url }}" alt="">
           <span>誤判定を報告</span>
         </button>
+        <button class="gallery-modal-report-button" type="button" aria-expanded="false" aria-controls="gallery-report-panel" data-gallery-report-open="tag">
+          タグを提案
+        </button>
       </div>
       <div class="gallery-modal-description" id="gallery-modal-description" aria-hidden="true"></div>
-      <section class="gallery-report-panel" data-gallery-report-panel hidden aria-labelledby="gallery-report-title">
+      <section class="gallery-report-panel" id="gallery-report-panel" data-gallery-report-panel hidden aria-labelledby="gallery-report-title">
         <div class="gallery-report-heading">
           <div>
-            <p class="gallery-report-eyebrow">CHARACTER REPORT</p>
-            <h3 id="gallery-report-title">キャラクターの誤判定を報告</h3>
+            <h3 id="gallery-report-title">ギャラリーの修正依頼</h3>
           </div>
           <button type="button" class="gallery-report-close" aria-label="報告画面を閉じる" data-gallery-report-close>×</button>
         </div>
-        <p class="gallery-report-guide">正しいキャラクターを選ぶと、Xへの報告文を自動で作成します。複数選択できます。</p>
+        <div class="gallery-report-tabs" role="tablist" aria-label="修正依頼の種類">
+          <button type="button" role="tab" id="gallery-report-character-tab" aria-controls="gallery-report-character" aria-selected="true">キャラクター修正</button>
+          <button type="button" role="tab" id="gallery-report-tag-tab" aria-controls="gallery-report-tag" aria-selected="false" tabindex="-1">タグ付与の提案</button>
+        </div>
         <dl class="gallery-report-current">
           <div><dt>画像ID</dt><dd data-gallery-report-id></dd></div>
-          <div><dt>現在のキャラ</dt><dd data-gallery-report-current></dd></div>
         </dl>
-        <span class="gallery-report-select-label" id="gallery-report-choice-label">正しいキャラクター</span>
-        <details class="gallery-report-picker" data-report-picker>
-          <summary aria-labelledby="gallery-report-choice-label gallery-report-selection"><span id="gallery-report-selection">選択してください</span></summary>
-          <label class="gallery-report-select-label" for="gallery-report-search">キャラクターを検索</label>
-          <input id="gallery-report-search" type="search" autocomplete="off" placeholder="名前・ひらがな">
-          <div class="gallery-report-options">
-              <button type="button" data-report-choice data-reading="あまぎ">天城</button>
-              <button type="button" data-report-choice data-reading="あらた">灼</button>
-              <button type="button" data-report-choice data-reading="ひばり">ヒバリ</button>
-              <button type="button" data-report-choice data-reading="つるばみ ふみか ふみさん ふみ">鶴喰 史華</button>
-              <button type="button" data-report-choice data-reading="まいる">哩</button>
-              <button type="button" data-report-choice data-reading="かいり">浬</button>
-              <button type="button" data-report-choice data-reading="くじょう">九条</button>
-              <button type="button" data-report-choice data-reading="くろしらべ">黒調</button>
-              <button type="button" data-report-choice data-reading="しらべ">調</button>
-              <button type="button" data-report-choice data-reading="しろせ">白瀬</button>
-              <button type="button" data-report-choice data-reading="すすがや">煤ヶ谷</button>
-              <button type="button" data-report-choice data-reading="たちばな">橘</button>
-              <button type="button" data-report-choice data-reading="ぼす">ボス</button>
-              <button type="button" data-report-choice data-reading="えりおっと">エリオット</button>
-              <button type="button" data-report-choice data-reading="かげと">影戸</button>
-              <button type="button" data-report-choice data-reading="みのる">稔</button>
-              <button type="button" data-report-choice data-reading="つきしろ">月城</button>
-              <button type="button" data-report-choice data-reading="とばりもり おだぎり きょうじろう 恭次郎">帳守</button>
-              <button type="button" data-report-choice data-reading="ひさめ">霈</button>
-              <button type="button" data-report-choice data-reading="なつめ">棗</button>
-              <button type="button" data-report-choice data-reading="るーかす るき">ルーカス</button>
-              <button type="button" data-report-choice data-reading="じぇしか">ジェシカ</button>
-              <button type="button" data-report-choice data-reading="しろせのあね">白瀬の姉</button>
-              <button type="button" data-report-choice data-reading="しろせのいもうと">白瀬の妹</button>
-              <button type="button" data-report-choice data-reading="あまぎのあに">天城の兄</button>
-              <button type="button" data-report-choice data-reading="はやせ">湍</button>
-              <button type="button" data-report-choice data-reading="わん いーしゃん">王 逸翔</button>
-              <button type="button" data-report-choice data-reading="ふば じるい">巫馬 梓睿</button>
-              <button type="button" data-report-choice data-reading="じゅんぜ">俊哲</button>
-              <button type="button" data-report-choice data-reading="かげまる">影丸</button>
-              <button type="button" data-report-choice data-reading="ももち">百地</button>
-              <button type="button" data-report-choice data-reading="さくらば">桜庭</button>
-              <button type="button" data-report-choice data-reading="そめたに">染谷</button>
-              <button type="button" data-report-choice data-reading="しど かいせい 峡世 志渡 峡世">志渡</button>
-              <button type="button" data-report-choice data-reading="しもがき ただら 只羅 霜垣 只羅" data-local-correction-name="霜垣 只羅">霜垣</button>
-              <button type="button" data-report-choice data-reading="じろ">ジロ</button>
-              <button type="button" data-report-choice data-reading="ますたー">マスター</button>
-              <button type="button" data-report-choice data-report-excluded data-reading="けいさいたいしょうがい">掲載対象外</button>
-            <p data-report-no-results role="status" hidden>一致するキャラクターがいません。</p>
+        <div role="tabpanel" id="gallery-report-character" aria-labelledby="gallery-report-character-tab">
+          <dl class="gallery-report-current">
+            <div><dt>現在のキャラ</dt><dd data-gallery-report-current></dd></div>
+          </dl>
+          <span class="gallery-report-select-label" id="gallery-report-choice-label">正しいキャラクター（複数選択可）</span>
+          <details class="gallery-report-picker" data-report-picker>
+            <summary aria-labelledby="gallery-report-choice-label gallery-report-selection"><span id="gallery-report-selection">選択してください</span></summary>
+            <label class="gallery-report-select-label" for="gallery-report-search">キャラクターを検索</label>
+            <input id="gallery-report-search" type="search" autocomplete="off" placeholder="名前・ひらがな">
+            <div class="gallery-report-options">
+                <button type="button" data-report-choice data-reading="あまぎ">天城</button>
+                <button type="button" data-report-choice data-reading="あらた">灼</button>
+                <button type="button" data-report-choice data-reading="ひばり">ヒバリ</button>
+                <button type="button" data-report-choice data-reading="つるばみ ふみか ふみさん ふみ">鶴喰 史華</button>
+                <button type="button" data-report-choice data-reading="まいる">哩</button>
+                <button type="button" data-report-choice data-reading="かいり">浬</button>
+                <button type="button" data-report-choice data-reading="くじょう">九条</button>
+                <button type="button" data-report-choice data-reading="くろしらべ">黒調</button>
+                <button type="button" data-report-choice data-reading="しらべ">調</button>
+                <button type="button" data-report-choice data-reading="しろせ">白瀬</button>
+                <button type="button" data-report-choice data-reading="すすがや">煤ヶ谷</button>
+                <button type="button" data-report-choice data-reading="たちばな">橘</button>
+                <button type="button" data-report-choice data-reading="ぼす">ボス</button>
+                <button type="button" data-report-choice data-reading="えりおっと">エリオット</button>
+                <button type="button" data-report-choice data-reading="かげと">影戸</button>
+                <button type="button" data-report-choice data-reading="みのる">稔</button>
+                <button type="button" data-report-choice data-reading="つきしろ">月城</button>
+                <button type="button" data-report-choice data-reading="とばりもり おだぎり きょうじろう 恭次郎">帳守</button>
+                <button type="button" data-report-choice data-reading="ひさめ">霈</button>
+                <button type="button" data-report-choice data-reading="なつめ">棗</button>
+                <button type="button" data-report-choice data-reading="るーかす るき">ルーカス</button>
+                <button type="button" data-report-choice data-reading="じぇしか">ジェシカ</button>
+                <button type="button" data-report-choice data-reading="しろせのあね">白瀬の姉</button>
+                <button type="button" data-report-choice data-reading="しろせのいもうと">白瀬の妹</button>
+                <button type="button" data-report-choice data-reading="あまぎのあに">天城の兄</button>
+                <button type="button" data-report-choice data-reading="はやせ">湍</button>
+                <button type="button" data-report-choice data-reading="わん いーしゃん">王 逸翔</button>
+                <button type="button" data-report-choice data-reading="ふば じるい">巫馬 梓睿</button>
+                <button type="button" data-report-choice data-reading="じゅんぜ">俊哲</button>
+                <button type="button" data-report-choice data-reading="かげまる">影丸</button>
+                <button type="button" data-report-choice data-reading="ももち">百地</button>
+                <button type="button" data-report-choice data-reading="さくらば">桜庭</button>
+                <button type="button" data-report-choice data-reading="そめたに">染谷</button>
+                <button type="button" data-report-choice data-reading="しど かいせい 峡世 志渡 峡世">志渡</button>
+                <button type="button" data-report-choice data-reading="しもがき ただら 只羅 霜垣 只羅" data-local-correction-name="霜垣 只羅">霜垣</button>
+                <button type="button" data-report-choice data-reading="じろ">ジロ</button>
+                <button type="button" data-report-choice data-reading="ますたー">マスター</button>
+                <button type="button" data-report-choice data-report-excluded data-reading="けいさいたいしょうがい">掲載対象外</button>
+              <p data-report-no-results role="status" hidden>一致するキャラクターがいません。</p>
+            </div>
+            <button type="button" data-report-other>その他</button>
+          </details>
+          <div class="gallery-report-other" data-report-other-field hidden>
+            <label class="gallery-report-select-label" for="gallery-report-other">キャラクター名を入力</label>
+            <input id="gallery-report-other" type="text" autocomplete="off" maxlength="80">
           </div>
-          <button type="button" data-report-other>その他</button>
-        </details>
-        <div class="gallery-report-other" data-report-other-field hidden>
-          <label class="gallery-report-select-label" for="gallery-report-other">キャラクター名を入力</label>
-          <input id="gallery-report-other" type="text" autocomplete="off" maxlength="80">
+        </div>
+        <div role="tabpanel" id="gallery-report-tag" aria-labelledby="gallery-report-tag-tab" hidden>
+          <dl class="gallery-report-current">
+            <div><dt>現在のタグ</dt><dd data-gallery-report-tags></dd></div>
+          </dl>
+          <label class="gallery-report-select-label" for="gallery-report-tag-input">追加したいタグ</label>
+          <input id="gallery-report-tag-input" type="text" autocomplete="off" maxlength="50" placeholder="例 子ども、学パロ">
         </div>
         <pre class="gallery-report-preview" data-gallery-report-preview>正しいキャラクターを選択してください。</pre>
         <a class="gallery-report-submit" href="#" target="_blank" rel="noopener noreferrer" data-gallery-report-submit aria-disabled="true">
@@ -471,7 +487,7 @@ body_class: gallery-page
     var modalDescription = document.getElementById('gallery-modal-description');
     var modalAltButton = modal ? modal.querySelector('[data-gallery-alt-toggle]') : null;
     var modalXLink = modal ? modal.querySelector('[data-gallery-x-link]') : null;
-    var reportOpenButton = modal ? modal.querySelector('[data-gallery-report-open]') : null;
+    var reportOpenButtons = modal ? Array.from(modal.querySelectorAll('[data-gallery-report-open]')) : [];
     var reportPanel = modal ? modal.querySelector('[data-gallery-report-panel]') : null;
     var reportCloseButton = modal ? modal.querySelector('[data-gallery-report-close]') : null;
     var reportId = modal ? modal.querySelector('[data-gallery-report-id]') : null;
@@ -479,7 +495,7 @@ body_class: gallery-page
     var reportPicker = modal ? modal.querySelector('[data-report-picker]') : null;
     var reportPreview = modal ? modal.querySelector('[data-gallery-report-preview]') : null;
     var reportSubmit = modal ? modal.querySelector('[data-gallery-report-submit]') : null;
-    if (!gallery || !modal || !modalImage || !modalDialog || !modalMedia || !modalDescription || !modalAltButton || !modalXLink || !reportOpenButton || !reportPanel || !reportPicker || !reportSubmit) return;
+    if (!gallery || !modal || !modalImage || !modalDialog || !modalMedia || !modalDescription || !modalAltButton || !modalXLink || !reportOpenButtons.length || !reportPanel || !reportPicker || !reportSubmit) return;
 
     var siteHeader = document.querySelector('.site-header');
     var updateHeaderHeight = function () {
@@ -509,6 +525,11 @@ body_class: gallery-page
     var currentCharacter = '';
 
     var selectedReportChoices = new Set();
+    var reportEntry = null;
+    var reportTabs = Array.from(reportPanel.querySelectorAll('[role="tab"]'));
+    var reportTagTab = reportPanel.querySelector('#gallery-report-tag-tab');
+    var reportTags = reportPanel.querySelector('[data-gallery-report-tags]');
+    var reportTagInput = reportPanel.querySelector('#gallery-report-tag-input');
     var reportSummary = reportPicker.querySelector('summary');
     var reportSelection = reportPicker.querySelector('#gallery-report-selection');
     var reportSearch = reportPicker.querySelector('#gallery-report-search');
@@ -537,10 +558,24 @@ body_class: gallery-page
     };
 
     var reportText = function (correction) {
-      return '@Mimmyzeta000\nキャラクターID「' + currentGalleryId + '」\n現在キャラ「' + currentCharacter + '」→修正「' + correction + '」\n#クロトバサイト修正依頼';
+      return '@Mimmyzeta000\n【キャラクター修正依頼】\nキャラクターID「' + currentGalleryId + '」\n現在キャラ「' + currentCharacter + '」→修正「' + correction + '」\n#クロトバサイト修正依頼';
+    };
+
+    var setReportDraft = function (preview, text, buttonLabel) {
+      reportPreview.textContent = preview;
+      reportSubmit.textContent = buttonLabel;
+      reportSubmit.setAttribute('aria-disabled', String(!text));
+      reportSubmit.href = text ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) : '#';
     };
 
     var updateReport = function () {
+      if (reportTagTab.getAttribute('aria-selected') === 'true') {
+        var tags = reportTagInput.value.trim();
+        var draft = tags ? '@Mimmyzeta000\n【タグ付与の提案】\n画像ID「' + currentGalleryId +
+          '」\n追加希望タグ「' + tags + '」\n#クロトバサイト修正依頼' : '';
+        setReportDraft(draft || '追加したいタグを入力してください。', draft, 'Xで提案する');
+        return;
+      }
       var choices = Array.from(selectedReportChoices);
       var needsOtherName = selectedReportChoices.has(reportOtherButton) && !reportOther.value.trim();
       var names = choices.map(function (choice) {
@@ -561,26 +596,38 @@ body_class: gallery-page
         return choice === reportOtherButton && reportOther.value.trim() ? reportOther.value.trim() : choice.textContent;
       }).join('、') || '選択してください';
       var text = reportText(correction);
-      reportPreview.textContent = needsOtherName ? 'キャラクター名を入力してください。' :
+      var preview = needsOtherName ? 'キャラクター名を入力してください。' :
         (correction ? text : '正しいキャラクターを選択してください。');
-      reportSubmit.setAttribute('aria-disabled', String(!isValid));
-      reportSubmit.href = isValid ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) : '#';
+      setReportDraft(preview, isValid ? text : '', 'Xで報告する');
+    };
+
+    var activateReportTab = function (activeTab) {
+      reportTabs.forEach(function (tab) {
+        var selected = tab === activeTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+      });
+      reportPicker.open = false;
+      reportPanel.scrollTop = 0;
+      updateReport();
     };
 
     var closeReport = function () {
       reportPicker.open = false;
       reportPanel.hidden = true;
-      reportOpenButton.setAttribute('aria-expanded', 'false');
+      if (reportEntry) reportEntry.setAttribute('aria-expanded', 'false');
       modalDialog.classList.remove('is-report-open');
       modalDialog.setAttribute('aria-labelledby', 'gallery-modal-title');
     };
 
-    var openReport = function () {
+    var openReport = function (entry) {
+      reportEntry = entry;
       reportPanel.hidden = false;
-      reportOpenButton.setAttribute('aria-expanded', 'true');
+      entry.setAttribute('aria-expanded', 'true');
       modalDialog.classList.add('is-report-open');
       modalDialog.setAttribute('aria-labelledby', 'gallery-report-title');
-      reportPanel.scrollTop = 0;
+      activateReportTab(entry.dataset.galleryReportOpen === 'tag' ? reportTagTab : reportTabs[0]);
       reportCloseButton.focus({ preventScroll: true });
     };
 
@@ -619,6 +666,8 @@ body_class: gallery-page
       modalXLink.href = xUrl || '';
       reportId.textContent = currentGalleryId;
       reportCurrent.textContent = currentCharacter;
+      reportTags.textContent = tags.filter(Boolean).join('、') || 'なし';
+      reportTagInput.value = '';
       selectedReportChoices.clear();
       reportSearch.value = '';
       reportOther.value = '';
@@ -701,18 +750,35 @@ body_class: gallery-page
         toggleDescription();
         return;
       }
-      if (event.target.closest('[data-gallery-report-open]')) {
-        openReport();
+      var entry = event.target.closest('[data-gallery-report-open]');
+      if (entry) {
+        openReport(entry);
         return;
       }
       if (event.target.closest('[data-gallery-report-close]')) {
         closeReport();
-        reportOpenButton.focus();
+        reportEntry.focus();
       }
     });
 
     reportSearch.addEventListener('input', filterReportChoices);
     reportOther.addEventListener('input', updateReport);
+    reportTagInput.addEventListener('input', updateReport);
+    reportTabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { activateReportTab(tab); });
+      tab.addEventListener('keydown', function (event) {
+        var next;
+        if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = reportTabs.length - 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          var offset = event.key === 'ArrowLeft' ? -1 : 1;
+          next = (index + offset + reportTabs.length) % reportTabs.length;
+        } else return;
+        event.preventDefault();
+        activateReportTab(reportTabs[next]);
+        reportTabs[next].focus();
+      });
+    });
     reportPicker.addEventListener('click', function (event) {
       var choice = event.target.closest('[data-report-choice], [data-report-other]');
       if (!choice) return;
@@ -747,7 +813,7 @@ body_class: gallery-page
         }
         if (!reportPanel.hidden) {
           closeReport();
-          reportOpenButton.focus();
+          reportEntry.focus();
           return;
         }
         closeModal();
