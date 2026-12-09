@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 async function selectCharacter(panel, name) {
-  await panel.locator('summary').click();
+  await panel.locator('[data-report-picker] summary').click();
   await panel.getByRole('button', { name, exact: true }).click();
 }
 
@@ -36,6 +36,14 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
 
     const panel = modal.locator('[data-gallery-report-panel]');
     await expect(panel).toBeVisible();
+    const fields = await panel.locator('.gallery-report-fields').boundingBox();
+    const output = await panel.locator('.gallery-report-output').boundingBox();
+    if (page.viewportSize().width <= 640) {
+      expect(output.y).toBeGreaterThanOrEqual(fields.y + fields.height);
+    } else {
+      expect(output.x).toBeGreaterThanOrEqual(fields.x + fields.width);
+    }
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(panel.locator('[data-gallery-report-id]')).toHaveText(expectedId);
     await expect(panel.locator('[data-gallery-report-current]')).toHaveText(expectedCurrent);
 
@@ -44,7 +52,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await selectCharacter(panel, 'ヒバリ');
     await selectCharacter(panel, '白瀬');
     await selectCharacter(panel, '白瀬');
-    await expect(panel.locator('summary')).toHaveText(correction + '、ヒバリ');
+    await expect(panel.locator('[data-report-picker] summary')).toHaveText(correction + '、ヒバリ');
 
     const expectedText = `@Mimmyzeta000\n【キャラクター修正依頼】\nキャラクターID「${expectedId}」\n現在キャラ「${expectedCurrent}」→修正「${correction}、ヒバリ」\n#クロトバサイト修正依頼`;
     await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expectedText);
@@ -67,21 +75,40 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await entry.click();
 
     const panel = page.locator('[data-gallery-report-panel]');
-    const tagTab = panel.getByRole('tab', { name: 'タグ付与の提案' });
+    const tagTab = panel.getByRole('tab', { name: 'タグ追加削除の提案' });
     const characterTab = panel.getByRole('tab', { name: 'キャラクター修正' });
     const submit = panel.locator('[data-gallery-report-submit]');
-    const tagInput = panel.getByRole('textbox', { name: '追加したいタグ' });
+    const tagInput = panel.getByRole('searchbox', { name: '追加したいタグを検索' });
     await expect(tagTab).toHaveAttribute('aria-selected', 'true');
     await expect(panel.locator('[data-gallery-report-tags]')).toHaveText(currentTags.join('、') || 'なし');
     await tagInput.fill('   ');
     await expect(submit).toHaveAttribute('aria-disabled', 'true');
-    await tagInput.fill('  10年後、子ども  ');
+    await tagInput.fill('年後');
+    await expect(submit).toHaveAttribute('aria-disabled', 'true');
+    await panel.getByRole('button', { name: '10年後', exact: true }).click();
+    await tagInput.fill('ども');
+    await panel.getByRole('button', { name: '子ども', exact: true }).click();
 
-    const expected = `@Mimmyzeta000\n【タグ付与の提案】\n画像ID「${imageId}」\n追加希望タグ「10年後、子ども」\n#クロトバサイト修正依頼`;
+    const expected = `@Mimmyzeta000\n【タグ追加の提案】\n画像ID「${imageId}」\n追加希望タグ「10年後、子ども」\n#クロトバサイト修正依頼`;
     await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expected);
     await expect(submit).toHaveText('Xで提案する');
     expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toBe(expected);
+    await submit.scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath('gallery-tag-suggestion.png') });
+
+    const remove = panel.getByRole('button', { name: '削除', exact: true });
+    await remove.click();
+    await expect(tagInput).toBeHidden();
+    const removalButtons = panel.getByRole('group', { name: 'タグ候補' }).getByRole('button');
+    await expect(removalButtons).toHaveText([...new Set(currentTags)]);
+    const firstTag = removalButtons.first();
+    await firstTag.click();
+    await expect(firstTag).toHaveAttribute('aria-pressed', 'true');
+    const removalDraft = `@Mimmyzeta000\n【タグ削除の提案】\n画像ID「${imageId}」\n削除希望タグ「${currentTags[0]}」\n#クロトバサイト修正依頼`;
+    expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toBe(removalDraft);
+    await submit.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath('gallery-tag-removal.png') });
+    await panel.getByRole('button', { name: '追加', exact: true }).click();
 
     await tagTab.focus();
     await tagTab.press('ArrowLeft');
@@ -94,10 +121,10 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await expect(panel.locator('[data-gallery-report-preview]')).toContainText('【キャラクター修正依頼】');
 
     await tagTab.click();
-    await expect(tagInput).toHaveValue('  10年後、子ども  ');
+    await expect(tagInput).toHaveValue('ども');
     await expect(panel.locator('[data-gallery-report-preview]')).toHaveText(expected);
     await characterTab.click();
-    await expect(panel.locator('summary')).toHaveText(name);
+    await expect(panel.locator('[data-report-picker] summary')).toHaveText(name);
 
     await page.keyboard.press('Escape');
     await expect(entry).toBeFocused();
@@ -114,7 +141,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await page.locator('[data-gallery-report-open="character"]').click();
 
     const panel = page.locator('[data-gallery-report-panel]');
-    await panel.locator('summary').click();
+    await panel.locator('[data-report-picker] summary').click();
     await panel.getByRole('button', { name: 'その他', exact: true }).click();
     await panel.getByRole('textbox', { name: 'キャラクター名を入力' }).fill(current);
     await expect(panel.locator('[data-gallery-report-submit]')).toHaveAttribute('aria-disabled', 'true');
@@ -134,7 +161,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await page.locator('.gallery-card:not([hidden]) .gallery-link').first().click();
     await page.locator('[data-gallery-report-open="character"]').click();
     const panel = page.locator('[data-gallery-report-panel]');
-    const summary = panel.locator('summary');
+    const summary = panel.locator('[data-report-picker] summary');
     await summary.click();
 
     const search = panel.getByRole('searchbox', { name: 'キャラクターを検索' });
@@ -172,9 +199,9 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
 
     await selectCharacter(panel, '掲載対象外');
     await selectCharacter(panel, '天城');
-    await expect(panel.locator('summary')).toHaveText('天城');
+    await expect(panel.locator('[data-report-picker] summary')).toHaveText('天城');
     await selectCharacter(panel, '掲載対象外');
-    await expect(panel.locator('summary')).toHaveText('掲載対象外');
+    await expect(panel.locator('[data-report-picker] summary')).toHaveText('掲載対象外');
     await expect(panel.locator('[data-gallery-report-preview]')).toContainText('修正「掲載対象外」');
     await expect(panel.locator('[data-gallery-report-submit]')).toBeInViewport({ ratio: 1 });
     expect(await panel.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
