@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { capture } from './capture.mjs';
 
 const photos = [
   'x-2123525896569254038-02.jpg',
@@ -28,7 +29,7 @@ test('12月中に指定画像を表示し、チェックした場合だけ次回
     await expect(skip).not.toBeChecked();
     await expect(image).toHaveAttribute('src', new RegExp(filename.replace('.', '\\.') + '$'));
     await expect.poll(() => image.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
-    await page.screenshot({ path: info.outputPath(`welcome-${index + 1}.png`) });
+    await capture(page, info, `welcome-${index + 1}.png`);
     if (index === 0) {
       await modal.getByRole('button', { name: 'ギャラリーを見る' }).click();
     } else if (index === 1) {
@@ -45,13 +46,13 @@ test('12月中に指定画像を表示し、チェックした場合だけ次回
   expect((await context.cookies()).find(({ name }) => name === cookieName)?.value).toBe('true');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(modal).toBeHidden();
-  await page.screenshot({ path: info.outputPath('welcome-suppressed.png') });
+  await capture(page, info, 'welcome-suppressed.png');
 
   await context.clearCookies({ name: cookieName });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(modal).toBeVisible();
   await expect(skip).not.toBeChecked();
-  await page.screenshot({ path: info.outputPath('welcome-reset.png') });
+  await capture(page, info, 'welcome-reset.png');
 });
 
 test('日本時間の12月末で表示を終了する', async ({ page }, info) => {
@@ -66,5 +67,5 @@ test('日本時間の12月末で表示を終了する', async ({ page }, info) =
   await page.clock.setFixedTime(new Date('2027-01-01T00:00:00+09:00'));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(modal).toBeHidden();
-  await page.screenshot({ path: info.outputPath('welcome-expired.png') });
+  await capture(page, info, 'welcome-expired.png');
 });

@@ -1,0 +1,46 @@
+---
+layout: default
+title: 黒帳プロフィールメーカー
+summary: 黒帳ファン向けのプロフィールカードに、スマホで名前や画像を入れてPNGで保存できます。
+permalink: /profile-maker/
+body_class: profile-maker-page
+stylesheet: /profile-maker/style.css
+stylesheet_version: 4
+og_image: /profile-maker/profile-banner.png
+---
+
+<div class="profile-maker">
+  <header class="profile-intro">
+    <h1 id="page-title">黒帳プロフィールメーカー</h1>
+    <p id="page-help">カードの囲まれた欄をタップして、文字や画像を入れられます。</p>
+  </header>
+  <div id="card">
+    <canvas id="preview" width="1024" height="1536" aria-label="プロフィールカード"></canvas>
+    <div id="fields"></div>
+  </div>
+  <div class="save-bar"><button id="save" class="primary" type="button" disabled>完成画像を保存</button></div>
+  <p id="status" role="status"></p>
+  <footer class="profile-credit">テンプレート提供 <a href="https://x.com/rgrdcj/status/2130254222000275680">かわいい子さん（@rgrdcj）</a></footer>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title"></h2>
+      <div id="edit-content"></div>
+      <p id="edit-status" role="status"></p>
+      <div class="actions">
+        <button type="button" data-close>キャンセル</button>
+        <button id="apply" class="primary" type="submit">反映して閉じる</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="export" aria-labelledby="export-title">
+    <h2 id="export-title">完成画像を保存</h2>
+    <p id="export-help"></p>
+    <img id="result" alt="保存用の完成画像">
+    <div class="actions">
+      <button type="button" data-close>編集に戻る</button>
+      <button type="button" class="primary" id="save-png">PNG保存</button>
+    </div>
+    <p id="export-status" role="status"></p>
+  </dialog>
+</div>
+<script src="{{ '/profile-maker/app.js' | relative_url }}?v=4" defer></script>

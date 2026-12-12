@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { captureEnabled } from './tests/e2e/capture.mjs';
 
 const baseURL = 'http://127.0.0.1:4010/mainworld/';
 
@@ -14,9 +15,9 @@ export default defineConfig({
   use: {
     baseURL,
     browserName: 'chromium',
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    trace: captureEnabled ? 'retain-on-failure' : 'off',
+    screenshot: captureEnabled ? 'only-on-failure' : 'off',
+    video: captureEnabled ? 'retain-on-failure' : 'off'
   },
   projects: [
     {

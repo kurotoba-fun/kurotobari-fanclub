@@ -58,3 +58,35 @@ layout: default
     <p class="section-link"><a href="{{ '/characters/' | relative_url }}">すべてのキャラクターを見る →</a></p>
   </div>
 </section>
+
+<section class="page-section home-profile-links" aria-labelledby="home-profile-title">
+  <div class="container narrow">
+    <h2 id="home-profile-title">ファン向けツール</h2>
+    <a class="home-profile-link" href="{{ '/profile-maker/' | relative_url }}">
+      <img src="{{ '/profile-maker/profile-banner.png' | relative_url }}" alt="黒帳プロフィールメーカーでファンカードを作る" width="1200" height="400" loading="lazy" decoding="async">
+    </a>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container narrow prose">
+    <section class="home-updates" aria-labelledby="home-updates-title">
+      <h2 id="home-updates-title">更新履歴</h2>
+      <p class="home-updates-hint" id="home-updates-help">枠内をスクロールすると過去の更新を確認できます。</p>
+      <div class="home-updates-scroll" role="region" tabindex="0" aria-labelledby="home-updates-title" aria-describedby="home-updates-help">
+        <ol class="home-updates-list">
+          {% assign updates = site.data.updates | sort: 'date' | reverse %}
+          {% for update in updates %}
+          <li>
+            <time datetime="{{ update.date }}">{{ update.date | date: '%Y.%m.%d' }}</time>
+            <span>
+              {% if update.url %}<a href="{{ update.url | relative_url }}">{{ update.text | escape }}</a>
+              {% else %}{{ update.text | escape }}{% endif %}
+            </span>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  </div>
+</section>

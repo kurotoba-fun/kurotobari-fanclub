@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { capture } from './capture.mjs';
 
 async function selectCharacter(panel, name) {
   await panel.locator('[data-report-picker] summary').click();
@@ -7,7 +8,7 @@ async function selectCharacter(panel, name) {
 
 test.afterEach(async ({ page }, info) => {
   if (info.status === 'passed') {
-    await page.screenshot({ path: info.outputPath('gallery-report.png') });
+    await capture(page, info, 'gallery-report.png');
   }
 });
 
@@ -94,7 +95,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     await expect(submit).toHaveText('Xで提案する');
     expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toBe(expected);
     await submit.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: info.outputPath('gallery-tag-suggestion.png') });
+    await capture(page, info, 'gallery-tag-suggestion.png');
 
     const remove = panel.getByRole('button', { name: '削除', exact: true });
     await remove.click();
@@ -107,7 +108,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     const removalDraft = `@Mimmyzeta000\n【タグ削除の提案】\n画像ID「${imageId}」\n削除希望タグ「${currentTags[0]}」\n#クロトバサイト修正依頼`;
     expect(new URL(await submit.getAttribute('href')).searchParams.get('text')).toBe(removalDraft);
     await submit.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: info.outputPath('gallery-tag-removal.png') });
+    await capture(page, info, 'gallery-tag-removal.png');
     await panel.getByRole('button', { name: '追加', exact: true }).click();
 
     await tagTab.focus();
@@ -169,7 +170,7 @@ test.describe('ギャラリーのキャラクター誤判定報告', () => {
     const result = panel.getByRole('button', { name: '鶴喰 史華', exact: true });
     await expect(result).toBeVisible();
     await expect(panel.getByRole('button', { name: '天城', exact: true })).toBeHidden();
-    await page.screenshot({ path: info.outputPath('gallery-report-search.png') });
+    await capture(page, info, 'gallery-report-search.png');
     await result.click();
     await expect(summary).toHaveText('鶴喰 史華');
 

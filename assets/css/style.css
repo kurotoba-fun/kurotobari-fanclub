@@ -2669,3 +2669,78 @@ body.theme-academy .pagination-item a:hover {
   background: rgba(255,255,255,0.92);
   border-color: rgba(187, 165, 130, 0.5);
 }
+
+.home-updates {
+  margin-bottom: 2.5rem;
+}
+
+.home-updates-hint {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.home-updates-scroll {
+  max-height: 10rem;
+  max-height: min(10rem, 45svh);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+
+.home-updates-scroll:focus-visible,
+.home-profile-link:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 4px;
+}
+
+.prose .home-updates-list {
+  padding: 0 .9rem;
+  margin: 0;
+  list-style: none;
+}
+
+.prose .home-updates-list li {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem 1rem;
+  align-items: baseline;
+  padding: .75rem 0;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.home-updates-list li + li {
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.home-updates-list a {
+  font-weight: 500;
+}
+
+.home-updates-list time {
+  color: var(--muted);
+  font-size: .75rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-profile-link {
+  display: block;
+  border-radius: 8px;
+}
+
+.home-profile-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+@media (max-width: 640px) {
+  .prose .home-updates-list li {
+    grid-template-columns: 1fr;
+  }
+}
