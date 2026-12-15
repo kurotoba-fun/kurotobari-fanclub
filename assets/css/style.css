@@ -2732,6 +2732,31 @@ body.theme-academy .pagination-item a:hover {
   border-radius: 8px;
 }
 
+.profile-import-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .8rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+#copy-profile-prompt[hidden] { display: none; }
+
+.profile-import-prompt {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: .4rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #151317;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+
 .home-profile-link img {
   display: block;
   width: 100%;

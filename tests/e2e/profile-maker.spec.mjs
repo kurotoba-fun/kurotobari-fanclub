@@ -274,3 +274,72 @@ test('縁取りの中と外線を別々に設定し、パレットと詳細を�
   })).toBe(true);
   await capture(page, info, 'outline-png.png');
 });
+
+test('編集用URLから文字と選択肢を復元して編集できる', async ({ page }, info) => {
+  const query = new URLSearchParams({
+    name: '黒帳ファン + & #',
+    birthday: '02-14',
+    genres: 'BL,夢,不明',
+    sharing: '歓迎',
+    free: 'はじめまして！\nよろしくお願いします。',
+    photo: 'sample-shirabe.webp',
+  });
+  await page.goto(`profile-maker/?${query}`);
+  const edit = page.locator('#editor');
+  const close = edit.getByRole('button', { name: 'キャンセル' });
+  const open = (name) => page.getByRole('button', { name, exact: true }).click();
+  const text = edit.getByLabel('カードに入れる文字');
+
+  await open('名前を編集');
+  await expect(text).toHaveValue(query.get('name'));
+  await capture(page, info, 'profile-url-import-name.png');
+  await text.fill('更新した名前');
+  await edit.getByRole('button', { name: '反映して閉じる' }).click();
+  await open('名前を編集');
+  await expect(text).toHaveValue('更新した名前');
+  await close.click();
+
+  await open('誕生日を編集');
+  await expect(edit.getByLabel('月', { exact: true })).toHaveValue('02');
+  await expect(edit.getByLabel('日', { exact: true })).toHaveValue('14');
+  await close.click();
+
+  await open('BL / GL / NL / 夢 / その他を編集');
+  await expect(edit.getByRole('checkbox', { name: 'BL', exact: true })).toBeChecked();
+  await expect(edit.getByRole('checkbox', { name: '夢', exact: true })).toBeChecked();
+  await expect(edit.getByRole('checkbox', { name: 'GL', exact: true })).not.toBeChecked();
+  await close.click();
+
+  await open('同担を編集');
+  await expect(edit.getByRole('radio', { name: '歓迎', exact: true })).toBeChecked();
+  await close.click();
+
+  await open('フリースペースを編集');
+  await expect(text).toHaveValue(query.get('free'));
+  await capture(page, info, 'profile-url-import-multiline.png');
+  await close.click();
+  await expect(page.locator('#fields .photo')).toHaveText('+');
+  await capture(page, info, 'profile-url-import-card.png');
+});
+
+test('プロフィールメーカーから復元プロンプトを開いてコピーできる', async ({ page }, info) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('profile-maker/');
+  const link = page.getByRole('link', { name: '過去のカードから文字を復元' });
+  await expect(link).toBeVisible();
+  await capture(page, info, 'profile-import-link.png');
+  await link.click();
+  await expect(page).toHaveURL(/\/profile-maker\/import\/$/);
+  await expect(page.getByRole('heading', { name: '過去のカードから文字を復元' })).toBeVisible();
+  const prompt = page.getByRole('textbox', { name: 'AIに送るプロンプト' });
+  const editorUrl = new URL('../', page.url()).href;
+  await expect.poll(() => prompt.inputValue()).toContain(editorUrl);
+  const value = await prompt.inputValue();
+  expect(value).toContain('& は %26');
+  await page.getByRole('button', { name: 'プロンプトをコピー' }).click();
+  await expect(page.getByRole('status')).toHaveText('コピーしました');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value);
+  await capture(page, info, 'profile-import-copied.png');
+  await page.getByRole('link', { name: 'プロフィールメーカーを開く' }).click();
+  await expect(page).toHaveURL(/\/profile-maker\/$/);
+});

@@ -703,6 +703,10 @@ get('bulk-reset').addEventListener('click', () => {
   hideFontPicker();
 });
 
+function textLimit(field) {
+  return (field.lines || 1) * 22;
+}
+
 function openEditor(field) {
   if (get('apply').disabled || bulkFontPending) return;
   draftLook = null;
@@ -736,7 +740,7 @@ function openEditor(field) {
     });
     commitEdit = () => field.options.flatMap((_, index) => inputs[index].checked ? [index] : []);
   } else {
-    const input = textInput('カードに入れる文字', value, field.lines ? field.lines * 22 : 22, field.lines);
+    const input = textInput('カードに入れる文字', value, textLimit(field), field.lines);
     commitEdit = () => input.value.trim();
   }
   if (field.ink || field.type === 'birthday') addTextStyleControls(field, commitEdit);
@@ -879,8 +883,29 @@ async function loadSample() {
   }
 }
 
+function loadQueryText(params) {
+  for (const field of fields) {
+    if (field.type === 'photo' || !params.has(field.id)) continue;
+    const raw = params.get(field.id).trim();
+    if (field.type === 'birthday') {
+      const date = /^(0?[1-9]|1[0-2])?-(0?[1-9]|[12][0-9]|3[01])?$/.exec(raw);
+      values.set(field.id, date ? [date[1] || '', date[2] || ''] : []);
+    } else if (field.options) {
+      const selected = field.type === 'checkbox' ? raw.split(',').map((item) => item.trim()) : [raw];
+      values.set(field.id, field.options.flatMap((option, index) => selected.includes(option) ? [index] : []));
+    } else {
+      const normalized = raw.replace(/\r\n?/g, '\n');
+      const text = field.lines ? normalized : normalized.replace(/\n/g, ' ');
+      // Match input.maxLength without cutting a surrogate pair in half.
+      values.set(field.id, text.slice(0, textLimit(field)).replace(/[\uD800-\uDBFF]$/, ''));
+    }
+  }
+}
+
 template.addEventListener('load', async () => {
-  if (new URLSearchParams(location.search).get('sample') === '1') await loadSample();
+  const params = new URLSearchParams(location.search);
+  if (params.get('sample') === '1') await loadSample();
+  loadQueryText(params);
   render();
   get('bulk-font').disabled = false;
   get('bulk-color').disabled = false;

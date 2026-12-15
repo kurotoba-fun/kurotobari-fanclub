@@ -13,6 +13,7 @@ og_image: /profile-maker/profile-banner.png
   <header class="profile-intro">
     <h1 id="page-title">黒帳プロフィールメーカー</h1>
     <p id="page-help">カードの囲まれた欄をタップして、文字や画像を入れられます。</p>
+    <a class="profile-import-link" href="{{ '/profile-maker/import/' | relative_url }}">過去のカードから文字を復元</a>
   </header>
   <div id="card">
     <canvas id="preview" width="1024" height="1536" aria-label="プロフィールカード"></canvas>
@@ -112,4 +113,4 @@ og_image: /profile-maker/profile-banner.png
   </dialog>
 </div>
 <script id="profile-font-data" type="application/json">{{ site.data.profile_fonts | jsonify }}</script>
-<script src="{{ '/profile-maker/app.js' | relative_url }}?v=8" defer></script>
+<script src="{{ '/profile-maker/app.js' | relative_url }}?v=9" defer></script>

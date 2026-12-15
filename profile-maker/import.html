@@ -1,0 +1,46 @@
+---
+layout: default
+title: 過去のカードから文字を復元
+summary: 前回作った黒帳プロフィールカードから文字を読み取り、編集用リンクを作るためのプロンプトです。
+permalink: /profile-maker/import/
+---
+
+<section class="page-section">
+  <div class="container narrow prose">
+    <h1>過去のカードから文字を復元</h1>
+    <ol>
+      <li>下のボタンでプロンプトをコピーします。</li>
+      <li>ChatGPTなどに前回のカード画像を添付し、プロンプトを貼り付けて送ります。</li>
+      <li>返ってきた編集用リンクを開き、文字を確認してプロフィール画像を選び直します。</li>
+    </ol>
+    <p>編集用リンクには入力した文字が含まれます。</p>
+    <div>
+      <button id="copy-profile-prompt" type="button" class="button" hidden>プロンプトをコピー</button>
+      <span id="copy-profile-status" role="status"></span>
+    </div>
+    {% capture import_prompt %}{% include profile-import-prompt.txt %}{% endcapture %}
+    <textarea id="profile-import-prompt" class="profile-import-prompt" aria-label="AIに送るプロンプト" rows="9" readonly>{{ import_prompt | strip | escape }}</textarea>
+    <p><a id="profile-editor-link" href="{{ '/profile-maker/' | relative_url }}">プロフィールメーカーを開く</a></p>
+  </div>
+</section>
+
+<script>
+  const copyPrompt = document.getElementById('copy-profile-prompt');
+  const promptText = document.getElementById('profile-import-prompt');
+  const copyStatus = document.getElementById('copy-profile-status');
+
+  const editorUrl = document.getElementById('profile-editor-link').href;
+  promptText.value = promptText.value.replace('https://kurotobari-fanclub.pages.dev/profile-maker/', editorUrl);
+  copyPrompt.hidden = false;
+  copyPrompt.addEventListener('click', async () => {
+    copyStatus.textContent = '';
+    try {
+      await navigator.clipboard.writeText(promptText.value);
+      copyStatus.textContent = 'コピーしました';
+    } catch {
+      promptText.focus();
+      promptText.select();
+      copyStatus.textContent = '選択したプロンプトを手動でコピーしてください';
+    }
+  });
+</script>
