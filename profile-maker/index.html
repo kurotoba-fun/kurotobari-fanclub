@@ -5,7 +5,7 @@ summary: 黒帳ファン向けのプロフィールカードに、スマホで�
 permalink: /profile-maker/
 body_class: profile-maker-page
 stylesheet: /profile-maker/style.css
-stylesheet_version: 4
+stylesheet_version: 8
 og_image: /profile-maker/profile-banner.png
 ---
 
@@ -18,12 +18,16 @@ og_image: /profile-maker/profile-banner.png
     <canvas id="preview" width="1024" height="1536" aria-label="プロフィールカード"></canvas>
     <div id="fields"></div>
   </div>
+  <div class="profile-bulk" role="group" aria-label="文字の一括設定">
+    <button type="button" class="profile-compact" id="bulk-font" disabled>フォント一括</button>
+    <button id="bulk-color" type="button" class="profile-compact" aria-haspopup="dialog" disabled>文字色一括</button>
+  </div>
   <div class="save-bar"><button id="save" class="primary" type="button" disabled>完成画像を保存</button></div>
   <p id="status" role="status"></p>
   <footer class="profile-credit">テンプレート提供 <a href="https://x.com/rgrdcj/status/2130254222000275680">かわいい子さん（@rgrdcj）</a></footer>
   <dialog id="editor" aria-labelledby="edit-title">
     <form id="edit-form">
-      <h2 id="edit-title"></h2>
+      <h2 id="edit-title" tabindex="-1" autofocus></h2>
       <div id="edit-content"></div>
       <p id="edit-status" role="status"></p>
       <div class="actions">
@@ -31,6 +35,70 @@ og_image: /profile-maker/profile-banner.png
         <button id="apply" class="primary" type="submit">反映して閉じる</button>
       </div>
     </form>
+    <section id="font-picker" hidden aria-labelledby="font-title">
+      <div class="profile-font-heading">
+        <h2 id="font-title">フォントを選ぶ</h2>
+        <button type="button" id="font-close" aria-label="フォント一覧を閉じる">×</button>
+      </div>
+      <div id="font-choices" role="group" aria-label="書体の見本"></div>
+      <button type="button" class="profile-compact" id="bulk-reset" hidden>色・フォントを標準に戻す</button>
+      <p id="font-status" role="status"></p>
+    </section>
+  </dialog>
+  <template id="text-style-controls">
+    <fieldset class="profile-text-controls">
+      <legend>文字の見た目</legend>
+      <div class="profile-style-row">
+        <button type="button" class="profile-color-button profile-compact" data-edit-color aria-haspopup="dialog">
+          文字色 <span data-color-swatch aria-hidden="true"></span>
+        </button>
+        <button type="button" class="profile-compact" data-edit-font>フォント</button>
+      </div>
+      <div class="profile-size-heading">
+        <label for="field-text-size">文字サイズ</label>
+        <output for="field-text-size" data-size-value>自動</output>
+        <button type="button" class="profile-compact" data-size-reset>自動に戻す</button>
+      </div>
+      <input id="field-text-size" type="range" min="7" max="56" step="1">
+      <div class="profile-position" role="group" aria-label="文字の位置">
+        <label for="field-position-x">横（X）</label>
+        <input id="field-position-x" type="range" min="-60" max="60" step="1" value="0" data-text-axis="dx">
+        <output for="field-position-x" data-axis-value="dx">0</output>
+        <label for="field-position-y">縦（Y）</label>
+        <input id="field-position-y" type="range" min="-60" max="60" step="1" value="0" data-text-axis="dy">
+        <output for="field-position-y" data-axis-value="dy">0</output>
+      </div>
+      <canvas data-text-sample role="img" aria-label="固定された記入枠と文字の見本"></canvas>
+    </fieldset>
+  </template>
+  <dialog id="color-picker" aria-labelledby="color-title">
+    <h2 id="color-title">文字色</h2>
+    <fieldset class="profile-color-modes">
+      <legend>カラータイプ</legend>
+      <label><input type="radio" name="profile-color-mode" value="solid" checked> 単色</label>
+      <label><input type="radio" name="profile-color-mode" value="neon"> <span class="profile-type-neon">ネオン</span></label>
+      <label><input type="radio" name="profile-color-mode" value="outline"> <span class="profile-type-outline">縁取り</span></label>
+    </fieldset>
+    <div id="color-preview" class="profile-text-sample">黒帳ファン</div>
+    <div id="color-targets" class="profile-color-switch" role="group" aria-label="縁取りの編集対象" hidden>
+      <button type="button" class="profile-compact" data-color-target="color">中の色 <span data-target-swatch aria-hidden="true"></span></button>
+      <button type="button" class="profile-compact" data-color-target="outlineColor">外線の色 <span data-target-swatch aria-hidden="true"></span></button>
+    </div>
+    <div class="profile-color-switch" role="group" aria-label="色の選び方">
+      <button type="button" class="profile-compact" data-color-view="palette" aria-controls="color-swatches">パレット</button>
+      <button type="button" class="profile-compact" data-color-view="detail" aria-controls="color-detail">詳細</button>
+    </div>
+    <div id="color-swatches" role="group" aria-label="おすすめの色"></div>
+    <div id="color-detail" hidden>
+      <div id="color-plane" aria-hidden="true"><span id="color-plane-point"></span></div>
+      <label class="profile-color-range">色相 <input id="color-hue" type="range" min="0" max="359" step="1"></label>
+      <label class="profile-color-range">彩度 <input id="color-saturation" type="range" min="0" max="100" step="1"></label>
+      <label class="profile-color-range">明るさ <input id="color-lightness" type="range" min="0" max="100" step="1"></label>
+      <label class="profile-color-hex">カラーコード <input id="color-hex" type="text" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="color-done">反映して閉じる</button>
+    </div>
   </dialog>
   <dialog id="export" aria-labelledby="export-title">
     <h2 id="export-title">完成画像を保存</h2>
@@ -43,4 +111,5 @@ og_image: /profile-maker/profile-banner.png
     <p id="export-status" role="status"></p>
   </dialog>
 </div>
-<script src="{{ '/profile-maker/app.js' | relative_url }}?v=4" defer></script>
+<script id="profile-font-data" type="application/json">{{ site.data.profile_fonts | jsonify }}</script>
+<script src="{{ '/profile-maker/app.js' | relative_url }}?v=8" defer></script>

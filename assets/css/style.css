@@ -2744,3 +2744,12 @@ body.theme-academy .pagination-item a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.about-font-credits {
+  margin-top: 2rem;
+  font-size: .84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.about-font-credits summary { cursor: pointer; }

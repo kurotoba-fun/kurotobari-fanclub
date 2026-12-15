@@ -44,3 +44,13 @@ permalink: /about/
     <span class="about-contact-card__text">直接連絡したい場合はこちら</span>
   </a>
 </div>
+
+<details class="about-font-credits">
+  <summary>プロフィールメーカーのフォントクレジット</summary>
+  <p>Google Fontsから配信される以下のフォントを使用しています。いずれもSIL Open Font License 1.1です。</p>
+  <ul>
+    {% for font in site.data.profile_fonts %}
+      <li><a href="https://github.com/google/fonts/blob/main/ofl/{{ font[3] }}/OFL.txt">{{ font[1] | escape }}</a></li>
+    {% endfor %}
+  </ul>
+</details>

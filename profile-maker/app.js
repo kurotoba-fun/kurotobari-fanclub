@@ -25,6 +25,24 @@ const content = get('edit-content');
 const exportDialog = get('export');
 const template = new Image();
 const values = new Map();
+const textFields = fields.filter((field) => field.ink || field.type === 'birthday');
+const fonts = {
+  system: { label: '標準', family: 'system-ui, sans-serif', weight: 600 },
+  ...Object.fromEntries(JSON.parse(get('profile-font-data').textContent).map(([key, label, weight, , fallback = 'sans-serif']) => [
+    key, { label, weight, family: `"${label}", ${fallback}` },
+  ])),
+};
+const fontSample = '黒帳ファン あいう ABC';
+const defaultColor = { color: '#17141a', outlineColor: '#ff35a3', mode: 'solid' };
+const defaultLook = { ...defaultColor, font: 'system', size: null, dx: 0, dy: 0 };
+const textLooks = new Map();
+const editForm = get('edit-form');
+const fontPicker = get('font-picker');
+const fontStylesheets = new Map();
+let pickFont;
+let returnToEditor;
+let draftLook;
+let bulkFontPending = false;
 let commitEdit;
 let outputUrl;
 let shareData;
@@ -34,19 +52,45 @@ download.download = 'kurotoba-profile.png';
 download.hidden = true;
 exportDialog.append(download);
 
-function write(text, [x, y, width, height], maxLines = 1, color = '#17141a') {
+let pageScroll;
+
+function showProfileDialog(dialog) {
+  if (pageScroll === undefined) {
+    pageScroll = window.scrollY;
+    document.body.style.setProperty('--profile-scroll-offset', `-${pageScroll}px`);
+    document.documentElement.classList.add('is-profile-dialog-open');
+  }
+  dialog.showModal();
+}
+
+for (const dialog of document.querySelectorAll('.profile-maker dialog')) {
+  dialog.addEventListener('close', () => {
+    if (pageScroll === undefined || document.querySelector('.profile-maker dialog[open]')) return;
+    const top = pageScroll;
+    pageScroll = undefined;
+    document.documentElement.classList.remove('is-profile-dialog-open');
+    document.body.style.removeProperty('--profile-scroll-offset');
+    window.scrollTo({ top, behavior: 'instant' });
+  });
+}
+
+function write(context, text, [x, y, width, height], maxLines = 1, look = defaultLook) {
   if (!text) return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, width, height);
-  ctx.clip();
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = color;
+  context.save();
+  const manualSize = look.size !== null;
+  if (!manualSize && !look.dx && !look.dy) {
+    context.beginPath();
+    context.rect(x, y, width, height);
+    context.clip();
+  }
+  context.textBaseline = 'middle';
+  context.textAlign = 'center';
+  context.fillStyle = look.mode === 'neon' ? '#ffffff' : look.color;
+  const font = fonts[look.font];
   let rows;
-  let size = Math.min(17, height * .78);
+  let size = look.size ?? Math.min(17, height * .78);
   for (; size >= 7; size--) {
-    ctx.font = `600 ${size}px system-ui, sans-serif`;
+    context.font = `${font.weight} ${size}px ${font.family}`;
     if (maxLines === 1) {
       rows = [text.replace(/\n/g, ' ')];
     } else {
@@ -54,7 +98,7 @@ function write(text, [x, y, width, height], maxLines = 1, color = '#17141a') {
         const wrapped = [''];
         for (const character of paragraph) {
           const last = wrapped.length - 1;
-          if (ctx.measureText(wrapped[last] + character).width > width && wrapped[last]) {
+          if (context.measureText(wrapped[last] + character).width > width && wrapped[last]) {
             wrapped.push(character);
           } else {
             wrapped[last] += character;
@@ -63,15 +107,64 @@ function write(text, [x, y, width, height], maxLines = 1, color = '#17141a') {
         return wrapped;
       });
     }
-    if (rows.length <= maxLines && rows.length * size * 1.14 <= height &&
-        rows.every((row) => ctx.measureText(row).width <= width)) break;
+    if (manualSize || (rows.length <= maxLines && rows.length * size * 1.14 <= height &&
+        rows.every((row) => context.measureText(row).width <= width))) break;
   }
   const lineHeight = Math.max(7, size) * 1.14;
   rows.slice(0, maxLines).forEach((row, index, visibleRows) => {
     const display = index === maxLines - 1 && rows.length > maxLines ? row.slice(0, -1) + '…' : row;
-    ctx.fillText(display, x + width / 2, y + height / 2 + (index - (visibleRows.length - 1) / 2) * lineHeight, width);
+    const centerX = x + width / 2 + look.dx;
+    const centerY = y + height / 2 + look.dy + (index - (visibleRows.length - 1) / 2) * lineHeight;
+    if (look.mode !== 'solid') {
+      context.lineJoin = 'round';
+      const neon = look.mode === 'neon';
+      context.lineWidth = Math.max(1.3, size * (neon ? .14 : .2));
+      context.strokeStyle = neon ? look.color : look.outlineColor;
+      if (neon) {
+        context.shadowColor = look.color;
+        context.shadowBlur = Math.max(4, size * .55) * context.getTransform().a;
+      }
+      context.strokeText(display, centerX, centerY, manualSize ? 1024 : width);
+      context.shadowBlur = 0;
+    }
+    context.fillText(display, centerX, centerY, manualSize ? 1024 : width);
   });
-  ctx.restore();
+  context.restore();
+}
+
+function writeField(context, field, value, look) {
+  if (field.type === 'birthday') {
+    write(context, value[0], [134, 179, 36, 21], 1, look);
+    write(context, value[1], [194, 179, 36, 21], 1, look);
+  } else {
+    write(context, value, field.ink, field.lines, look);
+  }
+}
+
+function makeTextPreview(preview, field) {
+  const [x, y, width, height] = field.area;
+  const frameWidth = Math.max(320, width + 112);
+  const paddingX = (frameWidth - width) / 2;
+  const paddingY = 96;
+  const scale = 2;
+  preview.width = frameWidth * scale;
+  preview.height = (height + paddingY * 2) * scale;
+
+  const context = preview.getContext('2d');
+  const imageScaleX = template.naturalWidth / 480;
+  const imageScaleY = template.naturalHeight / 720;
+  return (value, look) => {
+    context.setTransform(scale, 0, 0, scale, (paddingX - x) * scale, (paddingY - y) * scale);
+    context.fillStyle = '#1a171d';
+    context.fillRect(x - paddingX, y - paddingY, frameWidth, height + paddingY * 2);
+    // The template frame stays fixed. Drawing text separately leaves any overflow visible.
+    context.drawImage(template, x * imageScaleX, y * imageScaleY, width * imageScaleX, height * imageScaleY,
+      x, y, width, height);
+    context.strokeStyle = '#dbc2c9';
+    context.strokeRect(x, y, width, height);
+    const sample = field.type === 'birthday' ? (value.some(Boolean) ? value : ['02', '14']) : value || fontSample;
+    writeField(context, field, sample, look);
+  };
 }
 
 function photoSize({ image, zoom }) {
@@ -102,14 +195,11 @@ function render() {
     if (!value) continue;
     if (field.type === 'photo') {
       drawPhoto(ctx, value);
-    } else if (field.type === 'birthday') {
-      write(value[0], [134, 179, 36, 21]);
-      write(value[1], [194, 179, 36, 21]);
     } else if (field.marks) {
       const color = field.type === 'radio' ? '#fff7ef' : '#17141a';
-      for (const index of value) write('✓', [field.marks[index] - 8, 371, 16, 17], 1, color);
+      for (const index of value) write(ctx, '✓', [field.marks[index] - 8, 371, 16, 17], 1, { ...defaultLook, color });
     } else {
-      write(value, field.ink, field.lines);
+      writeField(ctx, field, value, textLooks.get(field.id));
     }
   }
   get('fields').querySelector('.photo').textContent = values.get('photo') ? '' : '+';
@@ -242,8 +332,380 @@ function photoEditor(value) {
   return () => photo;
 }
 
+function loadFontStylesheet(key) {
+  if (!fontStylesheets.has(key)) {
+    const pending = new Promise((resolve, reject) => {
+      const { label, weight } = fonts[key];
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(label)}:wght@${weight}&display=swap`;
+      link.onload = resolve;
+      link.onerror = () => {
+        link.remove();
+        fontStylesheets.delete(key);
+        reject(new Error('フォントを読み込めませんでした。'));
+      };
+      document.head.append(link);
+    });
+    fontStylesheets.set(key, pending);
+  }
+  return fontStylesheets.get(key);
+}
+
+async function loadFont(key, text) {
+  if (key === 'system') return;
+  await loadFontStylesheet(key);
+  const { weight, family } = fonts[key];
+  const loaded = await document.fonts.load(`${weight} 16px ${family}`, `${fontSample} ${text ?? ''}`);
+  if (!loaded.length) throw new Error('フォントを読み込めませんでした。');
+}
+
+const colorDialog = get('color-picker');
+const colorHex = get('color-hex');
+const colorSliders = ['color-hue', 'color-saturation', 'color-lightness'].map(get);
+const colorPresets = [
+  ['黒', '#17141a'], ['白', '#ffffff'], ['ピンク', '#ff35a3'],
+  ['紫', '#a452ff'], ['水色', '#1ddcff'], ['緑', '#38f578'],
+  ['赤', '#ff4057'], ['橙', '#ff852f'], ['黄', '#ffdf3e'],
+  ['青', '#4268ff'], ['ミント', '#65ffd8'], ['ラベンダー', '#dc9cff'],
+];
+const colorTargets = get('color-targets');
+const colorPlane = get('color-plane');
+const colorViews = { palette: get('color-swatches'), detail: get('color-detail') };
+let nextColor;
+let commitColor;
+let colorTarget = 'color';
+
+function setColorView(view) {
+  for (const button of colorDialog.querySelectorAll('[data-color-view]')) {
+    const active = button.dataset.colorView === view;
+    button.setAttribute('aria-pressed', String(active));
+    colorViews[button.dataset.colorView].hidden = !active;
+  }
+}
+
+function paintColorSample(element, look) {
+  element.classList.toggle('is-neon', look.mode === 'neon');
+  element.classList.toggle('is-outline', look.mode === 'outline');
+  element.style.color = look.mode === 'neon' ? '#ffffff' : look.color;
+  element.style.setProperty('--profile-stroke', look.mode === 'outline' ? look.outlineColor : look.color);
+}
+
+function setColorSliders(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map((pair) => parseInt(pair, 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const light = (max + min) / 2;
+  let hue = 0;
+  let saturation = 0;
+  if (delta) {
+    saturation = delta / (1 - Math.abs(2 * light - 1));
+    if (max === r) hue = (g - b) / delta;
+    else if (max === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+  }
+  colorSliders[0].value = Math.round((hue * 60 + 360) % 360) % 360;
+  colorSliders[1].value = Math.round(saturation * 100);
+  colorSliders[2].value = Math.round(light * 100);
+}
+
+function paintColorPicker() {
+  paintColorSample(get('color-preview'), nextColor);
+  colorTargets.hidden = nextColor.mode !== 'outline';
+  for (const button of colorTargets.children) {
+    const target = button.dataset.colorTarget;
+    button.setAttribute('aria-pressed', String(target === colorTarget));
+    button.querySelector('span').style.backgroundColor = nextColor[target];
+  }
+  for (const button of colorViews.palette.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.color === nextColor[colorTarget]));
+  }
+  const [hue, saturation, lightness] = colorSliders.map((input) => input.value);
+  colorPlane.style.setProperty('--picker-hue', hue);
+  const point = get('color-plane-point');
+  point.style.left = `${saturation}%`;
+  point.style.top = `${100 - Number(lightness)}%`;
+  point.style.backgroundColor = nextColor[colorTarget];
+}
+
+function selectColor(color) {
+  nextColor[colorTarget] = color;
+  colorHex.value = color;
+  setColorSliders(color);
+  paintColorPicker();
+}
+
+function openColorPicker(look, title, onApply) {
+  nextColor = { color: look.color, outlineColor: look.outlineColor, mode: look.mode };
+  colorTarget = 'color';
+  setColorView('palette');
+  commitColor = onApply;
+  get('color-title').textContent = title;
+  colorDialog.querySelector(`[value="${nextColor.mode}"]`).checked = true;
+  selectColor(nextColor.color);
+  showProfileDialog(colorDialog);
+  colorDialog.querySelector(':checked').focus({ preventScroll: true });
+}
+
+for (const [label, color] of colorPresets) {
+  const swatch = document.createElement('button');
+  swatch.type = 'button';
+  swatch.className = 'profile-swatch';
+  swatch.style.backgroundColor = color;
+  swatch.dataset.color = color;
+  swatch.setAttribute('aria-label', label);
+  swatch.addEventListener('click', () => selectColor(color));
+  get('color-swatches').append(swatch);
+}
+
+colorDialog.querySelector('.profile-color-modes').addEventListener('change', (event) => {
+  nextColor.mode = event.target.value;
+  colorTarget = 'color';
+  if (nextColor.mode === 'neon' && nextColor.color === defaultLook.color) {
+    selectColor('#ff35a3');
+  } else {
+    selectColor(nextColor.color);
+  }
+});
+
+for (const button of colorDialog.querySelectorAll('[data-color-view]')) {
+  button.addEventListener('click', () => setColorView(button.dataset.colorView));
+}
+for (const button of colorTargets.children) {
+  button.addEventListener('click', () => {
+    colorTarget = button.dataset.colorTarget;
+    selectColor(nextColor[colorTarget]);
+  });
+}
+
+function selectSliderColor() {
+  const [hue, saturation, light] = colorSliders.map((input) => Number(input.value));
+  ctx.save();
+  ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${light}%)`;
+  nextColor[colorTarget] = ctx.fillStyle;
+  ctx.restore();
+  colorHex.value = nextColor[colorTarget];
+  paintColorPicker();
+}
+
+for (const slider of colorSliders) slider.addEventListener('input', selectSliderColor);
+
+function pickPlaneColor(event) {
+  const rect = colorPlane.getBoundingClientRect();
+  const percentage = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100);
+  colorSliders[1].value = percentage((event.clientX - rect.left) / rect.width);
+  colorSliders[2].value = 100 - percentage((event.clientY - rect.top) / rect.height);
+  selectSliderColor();
+}
+
+colorPlane.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  colorPlane.setPointerCapture(event.pointerId);
+  pickPlaneColor(event);
+});
+colorPlane.addEventListener('pointermove', (event) => {
+  if (colorPlane.hasPointerCapture(event.pointerId)) pickPlaneColor(event);
+});
+
+colorHex.addEventListener('input', () => {
+  const match = /^#?([a-f0-9]{6})$/i.exec(colorHex.value.trim());
+  if (match) {
+    nextColor[colorTarget] = '#' + match[1].toLowerCase();
+    setColorSliders(nextColor[colorTarget]);
+    paintColorPicker();
+  }
+});
+
+function outsideColorPicker(event) {
+  const rect = colorDialog.getBoundingClientRect();
+  return event.target === colorDialog && (event.clientX < rect.left || event.clientX >= rect.right ||
+    event.clientY < rect.top || event.clientY >= rect.bottom);
+}
+
+let colorBackdropPressed = false;
+colorDialog.addEventListener('pointerdown', (event) => { colorBackdropPressed = outsideColorPicker(event); });
+colorDialog.addEventListener('click', (event) => {
+  if (colorBackdropPressed && outsideColorPicker(event)) colorDialog.close();
+  colorBackdropPressed = false;
+});
+get('color-done').addEventListener('click', () => colorDialog.close());
+colorDialog.addEventListener('close', () => {
+  colorBackdropPressed = false;
+  commitColor(nextColor);
+});
+
+function hideFontPicker() {
+  fontPicker.hidden = true;
+  editForm.hidden = false;
+  editor.setAttribute('aria-labelledby', 'edit-title');
+  if (returnToEditor) returnToEditor.focus();
+  else editor.close();
+}
+
+function showFontPicker(selected, onSelect, focusTarget = null) {
+  pickFont = onSelect;
+  returnToEditor = focusTarget;
+  editForm.hidden = true;
+  fontPicker.hidden = false;
+  editor.setAttribute('aria-labelledby', 'font-title');
+  get('font-title').textContent = focusTarget ? 'フォントを選ぶ' : 'フォント一括';
+  get('bulk-reset').hidden = Boolean(focusTarget);
+  get('font-status').textContent = '';
+  for (const button of get('font-choices').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.font === selected));
+  }
+  if (!editor.open) showProfileDialog(editor);
+  editor.scrollTop = 0;
+  get('font-close').focus();
+  const active = get('font-choices').querySelector('[aria-pressed="true"]');
+  get('font-choices').scrollTop = active ? active.offsetTop : 0;
+}
+
+const fontChoices = get('font-choices');
+const fontObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const option = entry.target;
+    fontObserver.unobserve(option);
+    void loadFont(option.dataset.font, fontSample).catch(() => {
+      if (!fontPicker.hidden) get('font-status').textContent = '一部の書体を読み込めませんでした。通信を確認してください。';
+    });
+  }
+}, { root: fontChoices });
+
+for (const [key, font] of Object.entries(fonts)) {
+  const button = document.createElement('button');
+  button.className = 'profile-font-choice';
+  button.type = 'button';
+  button.dataset.font = key;
+  const label = document.createElement('small');
+  label.textContent = font.label;
+  const sample = document.createElement('span');
+  sample.textContent = fontSample;
+  sample.style.fontFamily = font.family;
+  sample.style.fontWeight = font.weight;
+  button.append(label, sample);
+  button.addEventListener('click', () => {
+    const onSelect = pickFont;
+    hideFontPicker();
+    onSelect(key);
+  });
+  fontChoices.append(button);
+  if (key !== 'system') fontObserver.observe(button);
+}
+get('font-close').addEventListener('click', hideFontPicker);
+editor.addEventListener('cancel', (event) => {
+  if (!fontPicker.hidden) {
+    event.preventDefault();
+    hideFontPicker();
+  }
+});
+
+function addTextStyleControls(field, readText) {
+  draftLook = { ...(textLooks.get(field.id) ?? defaultLook) };
+  const controls = get('text-style-controls').content.firstElementChild.cloneNode(true);
+  const color = controls.querySelector('[data-edit-color]');
+  const swatch = controls.querySelector('[data-color-swatch]');
+  const size = controls.querySelector('[type=range]');
+  const sizeValue = controls.querySelector('[data-size-value]');
+  const fontButton = controls.querySelector('[data-edit-font]');
+  const preview = controls.querySelector('[data-text-sample]');
+  const drawPreview = makeTextPreview(preview, field);
+  const height = field.ink?.[3] ?? 21;
+  const automatic = Math.min(17, Math.floor(height * .78));
+  const positionSliders = controls.querySelectorAll('[data-text-axis]');
+  function refresh() {
+    const font = fonts[draftLook.font];
+    swatch.style.backgroundColor = draftLook.color;
+    size.value = draftLook.size ?? automatic;
+    sizeValue.value = draftLook.size ?? '自動';
+    for (const slider of positionSliders) {
+      const axis = slider.dataset.textAxis;
+      const position = draftLook[axis];
+      slider.value = position;
+      controls.querySelector(`[data-axis-value="${axis}"]`).value = position > 0 ? `+${position}` : position;
+    }
+    fontButton.textContent = `フォント · ${font.label}`;
+    paintColorSample(preview, draftLook);
+    drawPreview(readText(), draftLook);
+  }
+  controls.querySelector('[data-size-reset]').addEventListener('click', () => {
+    draftLook.size = null;
+    refresh();
+  });
+  for (const slider of positionSliders) {
+    slider.addEventListener('input', () => {
+      draftLook[slider.dataset.textAxis] = Number(slider.value);
+      refresh();
+    });
+  }
+  fontButton.addEventListener('click', () => showFontPicker(draftLook.font, (key) => {
+    draftLook.font = key;
+    refresh();
+    const value = readText();
+    void loadFont(key, Array.isArray(value) ? value.join(' ') : value).then(() => {
+      if (preview.isConnected && draftLook.font === key) refresh();
+    }).catch(() => {});
+
+  }, fontButton));
+  color.addEventListener('click', () => openColorPicker(draftLook, '文字色', (change) => {
+    Object.assign(draftLook, change);
+    refresh();
+  }));
+  size.addEventListener('input', () => {
+    draftLook.size = Number(size.value);
+    refresh();
+  });
+  for (const input of content.querySelectorAll('input, textarea')) input.addEventListener('input', refresh);
+  content.append(controls);
+  refresh();
+}
+
+function applyBulkLook(changes) {
+  for (const field of textFields) {
+    textLooks.set(field.id, { ...(textLooks.get(field.id) ?? defaultLook), ...changes });
+  }
+  render();
+}
+
+get('bulk-font').addEventListener('click', () => {
+  const selectedFonts = new Set(textFields.map((field) => (textLooks.get(field.id) ?? defaultLook).font));
+  showFontPicker(selectedFonts.size === 1 ? [...selectedFonts][0] : null, async (font) => {
+    bulkFontPending = true;
+    get('bulk-font').disabled = true;
+    get('save').disabled = true;
+    get('fields').querySelectorAll('button').forEach((button) => { button.disabled = true; });
+    get('status').textContent = font === 'system' ? '' : 'フォントを読み込んでいます…';
+    try {
+      await loadFont(font, textFields.map(({ id }) => values.get(id)).flat().join(' '));
+      applyBulkLook({ font });
+      get('status').textContent = '';
+    } catch {
+      get('status').textContent = 'フォントを反映できませんでした。通信を確認してもう一度お試しください。';
+    } finally {
+      bulkFontPending = false;
+      get('bulk-font').disabled = false;
+      get('save').disabled = false;
+      get('fields').querySelectorAll('button').forEach((button) => { button.disabled = false; });
+    }
+  });
+});
+let bulkColor = { ...defaultColor };
+get('bulk-color').addEventListener('click', () => openColorPicker(bulkColor, '文字色一括', (change) => {
+  bulkColor = change;
+  applyBulkLook(change);
+}));
+get('bulk-reset').addEventListener('click', () => {
+  bulkColor = { ...defaultColor };
+  applyBulkLook({ ...bulkColor, font: defaultLook.font });
+  get('status').textContent = '';
+  hideFontPicker();
+});
+
 function openEditor(field) {
-  if (get('apply').disabled) return;
+  if (get('apply').disabled || bulkFontPending) return;
+  draftLook = null;
   editor.dataset.field = field.id;
   get('edit-title').textContent = field.label;
   get('edit-status').textContent = '';
@@ -277,7 +739,8 @@ function openEditor(field) {
     const input = textInput('カードに入れる文字', value, field.lines ? field.lines * 22 : 22, field.lines);
     commitEdit = () => input.value.trim();
   }
-  editor.showModal();
+  if (field.ink || field.type === 'birthday') addTextStyleControls(field, commitEdit);
+  showProfileDialog(editor);
 }
 
 for (const field of fields) {
@@ -295,10 +758,35 @@ for (const field of fields) {
   get('fields').append(hit);
 }
 
-get('edit-form').addEventListener('submit', (event) => {
+editForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (get('apply').disabled) return;
-  values.set(editor.dataset.field, commitEdit());
+  const apply = get('apply');
+  if (apply.disabled || !fontPicker.hidden) return;
+
+  const field = editor.dataset.field;
+  const readEdit = commitEdit;
+  const value = readEdit();
+  const look = draftLook && { ...draftLook };
+  if (look && look.font !== 'system') {
+    apply.disabled = true;
+    content.inert = true;
+    get('edit-status').textContent = 'フォントを読み込んでいます…';
+    try {
+      await loadFont(look.font, Array.isArray(value) ? value.join(' ') : value);
+    } catch {
+      if (editor.open && commitEdit === readEdit) {
+        get('edit-status').textContent = 'フォントを反映できませんでした。通信を確認するか「標準」を選んでください。';
+      }
+      return;
+    } finally {
+      content.inert = false;
+      apply.disabled = false;
+    }
+    if (!editor.open || commitEdit !== readEdit) return;
+  }
+
+  if (look) textLooks.set(field, look);
+  values.set(field, value);
   render();
   editor.close();
 });
@@ -325,7 +813,7 @@ get('save').addEventListener('click', () => {
       ? '「PNG保存」を押し、共有メニューで「画像を保存」を選ぶと、写真アプリに保存できます。'
       : '「PNG保存」を押すと、PNGファイルをダウンロードできます。';
     get('export-status').textContent = '';
-    exportDialog.showModal();
+    showProfileDialog(exportDialog);
   } catch {
     get('status').textContent = '画像を作成できませんでした。もう一度お試しください。';
   } finally {
@@ -394,6 +882,8 @@ async function loadSample() {
 template.addEventListener('load', async () => {
   if (new URLSearchParams(location.search).get('sample') === '1') await loadSample();
   render();
+  get('bulk-font').disabled = false;
+  get('bulk-color').disabled = false;
   get('fields').querySelectorAll('button').forEach((button) => { button.disabled = false; });
   get('save').disabled = false;
 });
