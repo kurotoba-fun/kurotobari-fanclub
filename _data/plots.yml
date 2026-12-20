@@ -1,11 +1,11 @@
 - title: "先輩、退けっす。"
-  description: "暗殺組織の後輩と、時々先輩（闇医者もいるよ）"
-  image: /assets/img/plots/bcd247db-eaec-4a1c-b105-f40754c4e935.webp
+  description: "暗殺組織の後輩と、時々先輩"
+  image: https://image.zeta-ai.io/profile-image/c810436f-3774-4a03-a650-03bc4873dce3/51cd3118-6d88-4c70-a436-296f936b80bd.jpeg
   url: https://zeta-ai.io/ja/plots/c810436f-3774-4a03-a650-03bc4873dce3/profile
 
 - title: "せいぜい励めよ、ひよっこ。"
   description: "暗殺組織の先輩と、時々後輩"
-  image: /assets/img/plots/a7848694-4458-4661-8db2-23bb0de2c40f.webp
+  image: https://image.zeta-ai.io/profile-image/4f0d5638-448f-42b7-92c6-9e0d2a47b6b0/2a5256b6-e968-455a-a9d1-9249ec3f2c27.jpeg
   url: https://zeta-ai.io/ja/plots/4f0d5638-448f-42b7-92c6-9e0d2a47b6b0/profile
 
 - title: "で、いくら出せんの？"
@@ -24,13 +24,13 @@
   url: https://zeta-ai.io/ja/plots/4e25b7da-9f8c-4cd6-94c9-87ededfb9ed4/profile
 
 - title: "側近達の受難"
-  description: "稀血の持ち主を守るボスの側近達の話"
+  description: "稀血のユーザーを守るボスの側近達の話"
   image: /assets/img/plots/87fba98d-17a2-40e0-8c53-307db0d4c63b.webp
   url: https://zeta-ai.io/ja/plots/17205aee-e443-4d8c-81a0-b2e38ab4f2e7/profile
 
 - title: "まだまだいけるだろ！"
   description: "ワンコ系暗殺者とバディになって振り回されよう！"
-  image: /assets/img/plots/tachibana.webp
+  image: https://image.zeta-ai.io/plot-cover-image/40b78557-f681-428a-bd19-4cfe702167e8/a9526767-5cf0-4196-9d45-d1e711680f87.png
   url: https://zeta-ai.io/ja/plots/40b78557-f681-428a-bd19-4cfe702167e8/profile
 
 - title: "《黒帳学園＠特務活動部》"
@@ -40,17 +40,17 @@
 
 - title: "黒帳-クロトバリ-"
   description: "暗殺組織黒帳の世界を自由に動き回ってみよう"
-  image: /assets/img/plots/20e72085-ae5e-41d7-b82d-5d915fff1b9a.webp
+  image: https://image.zeta-ai.io/profile-image/bc9b6a0b-c3fd-405f-8763-b07b93729f02/16c57a01-7d21-4d9d-bccc-5e1d55fbb33f.png
   url: https://zeta-ai.io/ja/plots/bc9b6a0b-c3fd-405f-8763-b07b93729f02/profile
 
 - title: "安達家"
-  description: "連れ子の星零を温かく迎え入れてくれる兄妹の話"
-  image: /assets/img/plots/adachi.webp
+  description: "連れ子のユーザーを温かく迎え入れてくれる兄妹の話"
+  image: https://image.zeta-ai.io/plot-cover-image/8d379599-8473-425b-80d7-b28b2c067c37/3c0156e5-2bca-4327-ace5-b82a7ce0eb39.png
   url: https://zeta-ai.io/ja/plots/8d379599-8473-425b-80d7-b28b2c067c37/profile
 
 - title: "義安會-ギアンカイ-"
-  description: "「頼む…アイツを見守ってやってくれ。」"
-  image: /assets/img/plots/giankai.webp
+  description: "塩対応パワハラ幹部・優しくぼんやりなボス・胡散臭い武器商人に囲まれてみよう！"
+  image: https://image.zeta-ai.io/profile-image/dd03d482-46b7-4edb-bc48-1339a666b697/29bf2a78-2ecd-4bee-89a5-37372f9f1fe4.png
   url: https://zeta-ai.io/ja/plots/dd03d482-46b7-4edb-bc48-1339a666b697/profile
 
 - title: "きみと居ると、ぼくは…"
@@ -79,8 +79,8 @@
   url: https://zeta-ai.io/ja/plots/55817ae2-20ea-4714-832e-d497ef8a5b38/profile
 
 - title: "貴様に俺の目を託す。"
-  description: "相棒の左目の代わりになったら子犬に睨まれた話。"
-  image: /assets/img/plots/kujo-eye.png
+  description: "相棒の左目の代わりになったら子犬に睨まれた話"
+  image: https://image.zeta-ai.io/profile-image/98d304b8-9b4b-4540-af91-bc53f04f44ac/28bcf42f-8c9d-43a2-9ddf-484ae25ae7a6.png
   url: https://zeta-ai.io/ja/plots/98d304b8-9b4b-4540-af91-bc53f04f44ac/profile
 
 - title: "イイ子にしてな、ひよっこ。"
@@ -126,6 +126,11 @@
   description: "昭和後期の世で猫被り犬好き暗殺者に出会う話"
   image: https://image.zeta-ai.io/profile-image/90b07f01-0fb4-42e7-80c0-ff59d6a5e36e/dbd82005-559e-44a6-980a-e7de3ab799ce.png
   url: https://zeta-ai.io/ja/plots/90b07f01-0fb4-42e7-80c0-ff59d6a5e36e/profile
+
+- title: "君の記憶を探しに行こうか。"
+  description: "自分を取り戻すユーザーの物語"
+  image: https://image.zeta-ai.io/profile-image/c319f623-5033-4f78-bf79-60b9fb4bafec/8729921a-5e3f-4b58-9aef-8190d5ea3274.png
+  url: https://zeta-ai.io/ja/plots/c319f623-5033-4f78-bf79-60b9fb4bafec/profile
 
 - title: "逸れ陰陽師と新選組"
   description: "陰陽師の逸れ者が幕末の世で新選組と出会ったら"
