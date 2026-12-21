@@ -46,8 +46,11 @@ body_class: gallery-page
 {% endfor %}
 {% assign gallery_tags = gallery_tags | uniq | sort %}
 
-<div class="gallery-filter">
-  <span class="gallery-toolbar-label">タグ</span>
+<details class="gallery-filter">
+  <summary class="gallery-filter-summary">
+    <span>タグで絞り込む</span>
+    <span class="gallery-filter-current" data-gallery-filter-current>すべて</span>
+  </summary>
   <div class="gallery-filter-tags" role="group" aria-label="ギャラリーのタグ絞り込み">
     <button class="gallery-filter-button" type="button" data-gallery-filter="all" aria-pressed="true">すべて<span class="gallery-filter-count">（{{ gallery_items.size }}）</span></button>
     {% for tag in gallery_tags %}
@@ -60,7 +63,7 @@ body_class: gallery-page
       <button class="gallery-filter-button" type="button" data-gallery-filter="{{ tag | escape }}" aria-pressed="false">{{ tag }}<span class="gallery-filter-count">（{{ tag_count }}）</span></button>
     {% endfor %}
   </div>
-</div>
+</details>
 
 <section class="gallery-grid" data-gallery-view="cards">
   {% for item in gallery_items %}
@@ -528,6 +531,9 @@ body_class: gallery-page
     var cards = Array.prototype.slice.call(gallery.querySelectorAll('.gallery-card'));
     var triggers = Array.prototype.slice.call(gallery.querySelectorAll('.gallery-link'));
     var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.gallery-filter-tags [data-gallery-filter]'));
+    var filterPanel = document.querySelector('.gallery-filter');
+    var filterSummary = filterPanel.querySelector('summary');
+    var filterCurrent = filterPanel.querySelector('[data-gallery-filter-current]');
     var sensitiveToggleButton = document.querySelector('[data-gallery-sensitive-toggle]');
     var galleryToolbar = document.querySelector('[data-gallery-toolbar]');
     var emptyState = document.querySelector('.gallery-empty');
@@ -920,6 +926,7 @@ body_class: gallery-page
     var toggleButtons = Array.prototype.slice.call(document.querySelectorAll('.gallery-toggle-button'));
     var applyFilter = function (filter) {
       currentFilter = filter;
+      filterCurrent.textContent = filter === 'all' ? 'すべて' : filter;
       var visibleCount = 0;
       cards.forEach(function (card) {
         var tagString = card.getAttribute('data-gallery-tags') || '';
@@ -1005,6 +1012,13 @@ body_class: gallery-page
     filterButtons.forEach(function (button) {
       button.addEventListener('click', function () {
         applyFilter(button.getAttribute('data-gallery-filter'));
+        filterPanel.open = false;
+        filterSummary.focus({ preventScroll: true });
+        if (galleryToolbar) {
+          var visibleTop = galleryToolbar.getBoundingClientRect().bottom + 8;
+          var summaryTop = filterSummary.getBoundingClientRect().top;
+          if (summaryTop < visibleTop) window.scrollBy(0, summaryTop - visibleTop);
+        }
       });
     });
 
