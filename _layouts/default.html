@@ -20,6 +20,9 @@
   <link rel="icon" href="{{ '/assets/images/site/icons/favicon.svg' | relative_url }}" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/site/icons/apple-touch-icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261221-gallery-filter">
+  {% if page.body_class == 'gallery-page' %}
+    <link rel="stylesheet" href="{{ '/assets/css/gallery-scenes.css' | relative_url }}">
+  {% endif %}
   {% if page.stylesheet %}
     <link rel="stylesheet" href="{{ page.stylesheet | relative_url }}?v={{ page.stylesheet_version }}">
   {% endif %}

@@ -5,15 +5,28 @@ permalink: /gallery/
 body_class: gallery-page
 ---
 
+<script defer src="{{ '/assets/js/gallery-scenes.js' | relative_url }}" data-emblem="{{ '/assets/images/site/icons/world-emblem.svg' | relative_url }}"></script>
 <p class="lead">画像をクリックするとモーダルで拡大表示されます。</p>
 
 <div class="gallery-toolbar" data-gallery-toolbar>
-  <span class="gallery-toolbar-label">表示</span>
   <div class="gallery-toggle" role="group" aria-label="ギャラリー表示切り替え">
-    <button class="gallery-toggle-button" type="button" data-gallery-view="cards" aria-pressed="true">カード</button>
-    <button class="gallery-toggle-button" type="button" data-gallery-view="photos" aria-pressed="false">写真</button>
+    <button class="gallery-toggle-button" type="button" data-gallery-view="cards" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 14h16M8 17.5h6"/></svg>カード
+    </button>
+    <button class="gallery-toggle-button" type="button" data-gallery-view="photos" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><circle cx="8" cy="9" r="1.6"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>写真
+    </button>
+    <button class="gallery-toggle-button" type="button" data-gallery-view="show" aria-pressed="false">
+      <span class="show-entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3ZM19 2v6m-3-3h6m-2 11v5m-2.5-2.5h5"/></svg>演出</span>
+      <span class="show-auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3L20 12 6 21Z"/><path class="pause" d="M8 5V19M16 5V19" stroke-width="4"/></svg>自動再生</span>
+    </button>
   </div>
-  <button class="gallery-sensitive-toggle" type="button" data-gallery-sensitive-toggle aria-pressed="true">センシティブ非表示</button>
+  <button class="gallery-sensitive-toggle" type="button" data-gallery-sensitive-toggle aria-pressed="true" aria-label="センシティブ作品を非表示">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="eye-slash" d="M3 3 21 21"/></svg>
+  </button>
+  <button type="button" class="gallery-top" aria-label="一番上に戻る" title="一番上に戻る">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20M5 14L12 7 19 14M12 7V21"/></svg>
+  </button>
 </div>
 
 <aside class="gallery-correction-builder" data-gallery-correction-builder hidden aria-label="キャラクター振り分け修正">
@@ -982,7 +995,7 @@ body_class: gallery-page
     try {
       preferred = window.localStorage.getItem('galleryView');
     } catch (e) {}
-    if (!preferred) {
+    if (!['cards','photos','show'].includes(preferred)) {
       preferred = window.matchMedia('(max-width: 640px)').matches ? 'photos' : 'cards';
     }
     setView(preferred);
@@ -1005,7 +1018,11 @@ body_class: gallery-page
     applyFilter(preferredFilter);
     toggleButtons.forEach(function (button) {
       button.addEventListener('click', function () {
-        setView(button.getAttribute('data-gallery-view'));
+        if (button.dataset.galleryView === 'show' && viewContainer.dataset.galleryView === 'show') {
+          button.dispatchEvent(new Event('gallery-autoplay'));
+          return;
+        }
+        setView(button.dataset.galleryView);
       });
     });
 
